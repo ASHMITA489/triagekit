@@ -68,6 +68,8 @@ decisions without asking.
   workspaces/<ws>/seed/predictions.json, committed; load into empty DB at container start +
   KB index), README rewritten (results first, mermaid architecture), docs/design-decisions.md.
   Verified: container serves seeded demo without a key; with .env a live ticket triages.
+- Git: repo https://github.com/ASHMITA489/triagekit (PRIVATE until the user decides to make it
+  public for outreach), branch main, CI green on first push (python + frontend jobs).
 - Still open: deploy to a free host (needs the user's account; ask first), 90-second video
   (user), LLM-as-judge eval, feedback-gain decision, seed only covers the 48 test tickets.
 
