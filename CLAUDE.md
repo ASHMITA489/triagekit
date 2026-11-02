@@ -1,0 +1,97 @@
+# CLAUDE.md — TriageKit
+
+Read PROJECT_STRUCTURE.md first: it is the agreed plan (v2). Don't change architecture
+decisions without asking.
+
+## Key decisions (agreed)
+- Free models only: one OpenAI-compatible client, fallback chain groq -> cerebras -> openrouter -> ollama.
+  Groq default model `openai/gpt-oss-120b` (Llama 3.3 70B is no longer on Groq self-serve). Verify model names.
+- Two LLM calls per ticket: classify, then draft. Escalation is deterministic rules (app/core/escalation.py), never a model output.
+- Embeddings: fastembed local (BAAI/bge-small-en-v1.5), vectors in SQLite, hybrid BM25 + cosine.
+- Frontend: Vite + React + TS + Tailwind + TanStack Query, served by FastAPI. Minimal: 4 pages.
+- First helpdesk integration: Zendesk (Step 6). Write back internal notes only, never public replies.
+- Only synthetic/public data. Store PII-masked text only.
+
+## Status
+- Step 1 done: scaffold, workspace config (app/workspace.py), synthetic tickets
+  (eval/datasets/synthetic_labeled/demo_generic.csv, 96 rows, all verified=1 by the user),
+  Bitext loader (scripts/prepare_public_dataset.py), TF-IDF and embedding baselines, eval harness.
+- demo_generic category acc / macro-F1 (48 test): tfidf 0.250 / 0.236, embed 0.417 / 0.388.
+- public_baseline (Bitext) scores ~1.0: templated text, near-duplicates across split. Sanity
+  check only; don't quote it.
+- Step 2 done: schemas, normalize, PII, escalation, app/config.py (provider chain),
+  app/llm/ (client + fallback, ratelimit, SQLite cache at .cache/llm_cache.sqlite),
+  classify.v1 + app/core/classifier.py, LLMPredictor, mocked tests + injection fixtures.
+- LLM (groq gpt-oss-120b, classify.v1, zero-shot) on demo_generic test: category 0.833 / 0.830,
+  priority 0.729 / 0.624, sentiment 0.771 / 0.611; ~590 in / 75 out tokens, ~2 s per ticket.
+- Same eval on local ollama qwen3.5:4b (thinking off): category 0.667 / 0.629, priority
+  0.708 / 0.638, sentiment 0.875 / 0.697; ~1.8 s per ticket on the RTX 3050 (100% GPU).
+- Model names checked 2026-10-31: groq gpt-oss-120b live; openrouter has no free gpt-oss
+  (default google/gemma-4-31b-it:free); cerebras unverified (no key).
+- Dev machine: 8 GB RAM, RTX 3050 6 GB. Ollama default qwen3.5:4b; gpt-oss:20b does not fit.
+  Qwen thinking must stay off (reasoning_effort="none"): with it, 140 s+ and often no answer.
+  Ollama context 4096 tokens is enough for drafts too (~1.7K tokens per draft call).
+  Memory is tight: loaded ollama model commits ~5.7 GB; run evals alone, `ollama stop` after.
+  Ollama app's own "Model location" setting overrides OLLAMA_MODELS (copy already at
+  D:\Ollama\models; user to switch the setting, then delete the C: copy).
+- Step 3 done: KB of 19 articles (workspaces/demo_generic/kb, fictional, .example domains),
+  app/ingestion/kb_loader.py (## sections -> chunks, id `<stem>#<n>`), app/db (SQLAlchemy,
+  data/triagekit.sqlite, kb_chunks only), app/embeddings/store.py (incremental reindex by hash),
+  app/core/retrieval.py (BM25 + cosine, RRF; category prepended to query), draft.v2 +
+  drafter.py, grounding.py (citation subset), pipeline.py (process_ticket, no storage),
+  skip_draft_categories in workspace.yaml, scripts/ingest_kb.py, eval/run_draft_eval.py.
+- KB labels: eval/datasets/synthetic_labeled/demo_generic_kb.csv (kb_answerable,
+  expected_sources by article stem; strict: answerable only if the KB directly addresses it).
+- Step 3 test results (groq, classify.v1 + draft.v2): retrieval recall@4 0.969 / MRR 0.953,
+  grounded 0.906 on answerable (source hit 1.0), abstained 0.900 on unanswerable, citations
+  1.0, risk escalation P/R 1.0/1.0 (all-rules P 0.333: no_grounding escalations by design).
+- Known gap: citation check can't catch a false sentence that cites a real source (qwen 4B
+  invented "trial cannot be extended" on train). LLM-as-judge eval not built yet.
+- Step 4 done: DB tables tickets/predictions/feedback (app/db/models.py; no workspaces table,
+  YAML is the source of truth), app/core/processing.py (TriageService: ingest masks PII before
+  storing + dedupe + embeds; Worker thread; resumes new/processing on start), app/core/
+  corrections.py (agent-labeled similar tickets -> few-shot), app/api/* (all §8 routes; paste
+  rate limit per app), app/main.py (serves frontend/dist at /), frontend/ (Vite 8, React 19,
+  TanStack Query 5, React Router 7, Tailwind 4, TS 5.9; 4 pages, 7 components, types generated
+  from frontend/openapi.json; a test fails if it is stale), workspaces/demo_generic/tickets.csv.
+- Client hardening: Groq 400 json_validate_failed -> retry same provider without JSON mode.
+- Feedback gain (test, k=3 train-split examples, groq): category 0.833 -> 0.833, priority
+  0.729 -> 0.625 (-0.104), sentiment 0.771 -> 0.833 (+0.062, macro-F1 +0.232). Likely cause:
+  neighbours share topic, not severity, and priority gets copied. Open decision for the user:
+  keep corrections.top_k=3, or tune (on train only) e.g. classify.v2 telling the model examples
+  show labeling style, not this ticket's priority.
+- Env quirks on the dev machine: NODE_ENV=production is set globally (npm skips devDeps: use
+  `npm install --include=dev`); NODE_TLS_REJECT_UNAUTHORIZED=0 is set (insecure, flagged to user).
+- Step 5 (partial): Dockerfile (node build -> python:3.12-slim, non-root, fastembed model baked
+  in, $PORT, healthcheck; image 1.3 GB), .dockerignore, docker-compose.yml (host Ollama via
+  host.docker.internal; optional `ollama` profile), scripts/seed_demo.py (export local DB ->
+  workspaces/<ws>/seed/predictions.json, committed; load into empty DB at container start +
+  KB index), README rewritten (results first, mermaid architecture), docs/design-decisions.md.
+  Verified: container serves seeded demo without a key; with .env a live ticket triages.
+- Still open: deploy to a free host (needs the user's account; ask first), 90-second video
+  (user), LLM-as-judge eval, feedback-gain decision, seed only covers the 48 test tickets.
+
+## Commands (Windows PowerShell, venv in .venv)
+- Tests: `pytest -m "not slow"` (slow = needs model downloads)
+- Lint: `ruff check .`
+- Eval: `python -m eval.run_eval --dataset eval/datasets/synthetic_labeled/demo_generic.csv --workspace demo_generic --predictor tfidf`
+- KB index: `python -m scripts.ingest_kb --workspace demo_generic [--query "..."]`
+- Drafts eval: `python -m eval.run_draft_eval --workspace demo_generic [--retrieval-only] [--split train --out-dir <scratch>]`
+  Tune on `--split train` (with `--out-dir` elsewhere); run test once for the reported number.
+- Feedback-gain eval: `python -m eval.run_feedback_eval --workspace demo_generic`
+- Run app: `python -m uvicorn app.main:app --port 8000` (UI at http://localhost:8000 after
+  `cd frontend; npm install --include=dev; npm run build`). UI dev: `npm run dev` (:5173, proxies /api).
+- API types: `python -m scripts.export_openapi` then `cd frontend; npm run gen-types`.
+- Docker: `docker compose up --build` (:8000). Re-seed: `docker compose down -v`. Refresh the
+  seed after prompt changes: triage tickets locally, then `python -m scripts.seed_demo export --workspace demo_generic`.
+
+## Conventions
+- Python 3.10+, ruff line length 100, pathlib everywhere (must work on Windows).
+- New predictors implement eval/predictors.py `Predictor` (fit/predict). run_eval passes
+  `workspace` and `target` to `get_predictor`; only the `llm` predictor uses them.
+- LLM eval: `$env:LLM_CHAIN='groq'; $env:LLM_MAX_RETRIES='5'` then `--predictor llm`.
+  LLM_CHAIN overrides the workspace chain. results.json keys on dataset:predictor, so run
+  non-default providers with `--out-dir` elsewhere or they overwrite the Groq result.
+  Reruns are free (cache); bump the prompt version file to force new calls.
+- Labels live in app/labels.py; workspace categories come from workspace.yaml.
+- Every eval run writes eval/results/results.json; keep offline eval and live feedback metrics separate.

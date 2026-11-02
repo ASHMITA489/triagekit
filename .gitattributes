@@ -1,0 +1,5 @@
+# Normalize line endings in the repo; Dockerfile and shell-run files must stay LF.
+* text=auto
+Dockerfile text eol=lf
+*.sh text eol=lf
+*.png binary

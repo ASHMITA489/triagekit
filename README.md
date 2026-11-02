@@ -1,0 +1,147 @@
+# TriageKit
+
+A helpdesk-agnostic triage and agent-assist engine. It classifies support tickets, scores
+priority and sentiment, drafts replies **grounded in your help center with cited sources**,
+escalates risky tickets to a human with visible reasons, and learns from agent corrections.
+It runs entirely on free open models.
+
+> Unaffiliated portfolio project. Synthetic and public data only; no real customer data.
+
+## Results
+
+Synthetic "Acme Scheduler" workspace, **48 held-out test tickets** (48 more used for training
+and tuning), labels hand-verified. Model: `openai/gpt-oss-120b` on Groq's free tier.
+
+**Classification** (accuracy / macro-F1)
+
+| | Category | Priority | Sentiment |
+|---|---:|---:|---:|
+| TF-IDF + logistic regression | 0.250 / 0.236 | 0.458 / 0.216 | 0.667 / 0.200 |
+| Embeddings (bge-small) + logistic regression | 0.417 / 0.388 | 0.583 / 0.406 | 0.646 / 0.359 |
+| **LLM, zero-shot (classify.v1)** | **0.833 / 0.830** | **0.729 / 0.624** | **0.771 / 0.611** |
+| LLM, local `qwen3.5:4b` via Ollama | 0.667 / 0.629 | 0.708 / 0.638 | 0.875 / 0.697 |
+
+**Grounded drafts and escalation**
+
+| Metric | Result |
+|---|---:|
+| Retrieval: expected article in top 4 (hybrid BM25 + embeddings) | 0.969 |
+| Answerable tickets with a grounded draft (right article cited: 1.000) | 0.906 |
+| Unanswerable tickets where the drafter declined instead of guessing | 0.900 |
+| Drafts citing only retrieved sources | 1.000 |
+| Risk escalation precision / recall (refunds, legal, security, anger…) | 1.000 / 1.000 |
+| Tokens per ticket (classify + draft) | ~1,730, **$0** on free tiers |
+
+**Feedback loop** (k=3 similar corrections as few-shot examples, drawn from the train split
+only): category ±0, sentiment **+6.2 pts**, priority **−10.4 pts**. Retrieving corrections by
+topic copies their priority, which depends on severity rather than topic. This is reported as
+measured; fixing it is on the roadmap.
+
+Full numbers: [`eval/results/results.md`](eval/results/results.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[CSV / paste / webhook] --> B[Normalize<br/>strip HTML, quotes, signatures]
+    B --> C[Mask PII<br/>only masked text is stored]
+    C --> D[Classify<br/>LLM call 1 + similar corrections]
+    D -->|Spam| H
+    D --> E[Hybrid KB search<br/>BM25 + vectors, RRF]
+    E --> F[Draft<br/>LLM call 2, sources only]
+    F --> G[Citation check]
+    G --> H[Escalation rules<br/>deterministic, with reasons]
+    H --> I[(SQLite<br/>prediction + trace)]
+    I --> J[React UI: inbox, ticket, metrics]
+    J -->|agent feedback| D
+```
+
+- **Two LLM calls per ticket**: classify (category, priority, sentiment, confidence, risk flags),
+  then draft from retrieved help-center chunks. Outputs are schema-validated with one retry.
+- **Escalation is never a model output.** A rules engine combines keywords, risk flags,
+  confidence, sentiment, missing grounding and citation violations, and lists every reason.
+- **Grounding**: the drafter may only use retrieved chunks, must cite them, and returns
+  `no_grounded_answer` when the knowledge base doesn't cover the question.
+- **Free-model fallback chain**: Groq → Cerebras → OpenRouter → local Ollama through one
+  OpenAI-compatible client, with rate limiting, retries and a response cache.
+- **Safety**: ticket text is treated as untrusted (delimited, validated, never auto-sent);
+  prompt-injection cases are covered by tests; PII is masked before any model call or storage.
+- **Config-driven workspaces**: categories, priority rubric, tone, escalation rules and KB per
+  vendor in [`workspace.yaml`](workspaces/demo_generic/workspace.yaml).
+
+## Quickstart
+
+**Docker** (one container serves the API and the UI):
+
+```bash
+cp .env.example .env          # add a free GROQ_API_KEY (console.groq.com)
+docker compose up --build     # http://localhost:8000
+```
+
+The demo opens with 48 pre-triaged tickets (seeded from
+[`seed/predictions.json`](workspaces/demo_generic/seed/predictions.json)), so it works without a
+key. New tickets need at least one provider key, or a local Ollama.
+
+**Local development** (Windows PowerShell; `make` targets exist for macOS/Linux):
+
+```powershell
+python -m venv .venv; .venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+pytest -m "not slow"                                   # ~200 tests, no network
+python -m scripts.ingest_kb --workspace demo_generic   # index the help-center articles
+cd frontend; npm install --include=dev; npm run build; cd ..
+python -m uvicorn app.main:app --port 8000             # http://localhost:8000
+```
+
+For UI work, run `npm run dev` in `frontend/` (port 5173, proxies `/api` to 8000).
+
+## Reproducing the evaluation
+
+```powershell
+python -m eval.run_eval --dataset eval/datasets/synthetic_labeled/demo_generic.csv --workspace demo_generic --predictor embed
+$env:LLM_CHAIN='groq'
+python -m eval.run_eval --dataset eval/datasets/synthetic_labeled/demo_generic.csv --workspace demo_generic --predictor llm
+python -m eval.run_draft_eval --workspace demo_generic       # retrieval, grounding, escalation
+python -m eval.run_feedback_eval --workspace demo_generic    # with vs without corrections
+```
+
+LLM responses are cached by (model, prompt version, prompt hash), so reruns are free and
+repeatable. Prompts were tuned on the train split only; the test split was run once per
+reported number.
+
+## Onboarding a new workspace
+
+1. Copy `workspaces/_template` to `workspaces/<name>` and edit `workspace.yaml`.
+2. Put help-center articles as Markdown in `workspaces/<name>/kb/` (`##` sections become chunks).
+3. Index with `python -m scripts.ingest_kb --workspace <name>` or the **Reindex** button.
+
+## Limitations
+
+- **Small, synthetic benchmark**: 96 LLM-drafted tickets, hand-verified, 48 in the test split.
+  Differences of a few points are within noise. KB answerability labels were written by the
+  author.
+- The public Bitext set scores ~1.0 for every model because its templated text repeats across
+  splits; it is used only as a pipeline sanity check.
+- The citation check proves a draft cites retrieved sources, not that every sentence is
+  supported by them. An LLM-as-judge eval (different model from the drafter) is planned.
+- Free tiers change models and limits; model names live only in config and were verified on
+  2026-10-31.
+- No auth, single-process worker, SQLite: built as a demo, not a multi-tenant service.
+
+## Project layout
+
+```
+app/          FastAPI app: api/, core/ (pipeline, classifier, drafter, retrieval, escalation,
+              pii, corrections, processing), llm/ (client, fallback, cache), db/, ingestion/
+frontend/     Vite + React + TypeScript + Tailwind + TanStack Query (4 pages)
+eval/         datasets, baselines, run_eval / run_draft_eval / run_feedback_eval, results
+workspaces/   per-vendor config, KB articles, demo tickets, seed data
+scripts/      KB indexing, demo seeding, OpenAPI export, dataset preparation
+tests/        pytest suite with mocked LLM providers and prompt-injection fixtures
+```
+
+See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for the full plan and design decisions.
+
+## License
+
+MIT

@@ -1,0 +1,33 @@
+# Maps Bitext intents to TriageKit workspace categories (used with --mode mapped).
+# Bitext is a B2C/e-commerce-style dataset, so only part of it maps onto SaaS support
+# categories. Intents mapped to null are dropped. The default --mode native keeps Bitext's
+# own 11 categories and is used as a public sanity benchmark for the classifiers.
+source: bitext/Bitext-customer-support-llm-chatbot-training-dataset
+intents:
+  create_account: Account / access
+  delete_account: Account / access
+  edit_account: Account / access
+  recover_password: Account / access
+  registration_problems: Account / access
+  switch_account: Account / access
+  check_cancellation_fee: Billing
+  check_invoice: Billing
+  get_invoice: Billing
+  check_payment_methods: Billing
+  payment_issue: Billing
+  check_refund_policy: Billing
+  get_refund: Billing
+  track_refund: Billing
+  contact_customer_service: General question
+  contact_human_agent: General question
+  complaint: General question
+  review: General question
+  newsletter_subscription: General question
+  cancel_order: null
+  change_order: null
+  place_order: null
+  track_order: null
+  delivery_options: null
+  delivery_period: null
+  change_shipping_address: null
+  set_up_shipping_address: null

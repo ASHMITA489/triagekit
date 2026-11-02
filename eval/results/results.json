@@ -1,0 +1,1887 @@
+{
+  "demo_generic:tfidf": {
+    "run_id": "demo_generic_tfidf_20261031T115717Z",
+    "timestamp": "2026-10-31T11:57:17+00:00",
+    "dataset": "demo_generic",
+    "dataset_path": "eval/datasets/synthetic_labeled/demo_generic.csv",
+    "workspace": "demo_generic",
+    "predictor": "tfidf",
+    "n_train": 48,
+    "n_test": 48,
+    "verified_fraction": 0.0,
+    "targets": {
+      "category": {
+        "n": 48,
+        "accuracy": 0.25,
+        "macro_f1": 0.23629807692307692,
+        "per_class": {
+          "Billing": {
+            "precision": 0.16666666666666666,
+            "recall": 0.16666666666666666,
+            "f1": 0.16666666666666666,
+            "support": 6
+          },
+          "Technical issue": {
+            "precision": 0.1,
+            "recall": 0.16666666666666666,
+            "f1": 0.125,
+            "support": 6
+          },
+          "Account / access": {
+            "precision": 0.42857142857142855,
+            "recall": 0.5,
+            "f1": 0.46153846153846156,
+            "support": 6
+          },
+          "Integration / API": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 6
+          },
+          "Feature request": {
+            "precision": 0.4444444444444444,
+            "recall": 0.6666666666666666,
+            "f1": 0.5333333333333333,
+            "support": 6
+          },
+          "General question": {
+            "precision": 0.14285714285714285,
+            "recall": 0.16666666666666666,
+            "f1": 0.15384615384615385,
+            "support": 6
+          },
+          "Sales lead": {
+            "precision": 0.25,
+            "recall": 0.16666666666666666,
+            "f1": 0.2,
+            "support": 6
+          },
+          "Spam / ignore": {
+            "precision": 0.5,
+            "recall": 0.16666666666666666,
+            "f1": 0.25,
+            "support": 6
+          }
+        },
+        "confusion": {
+          "labels": [
+            "Billing",
+            "Technical issue",
+            "Account / access",
+            "Integration / API",
+            "Feature request",
+            "General question",
+            "Sales lead",
+            "Spam / ignore"
+          ],
+          "matrix": [
+            [
+              1,
+              2,
+              1,
+              0,
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1,
+              2,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              3,
+              1,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              3,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              4,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      "priority": {
+        "n": 48,
+        "accuracy": 0.4583333333333333,
+        "macro_f1": 0.2157258064516129,
+        "per_class": {
+          "low": {
+            "precision": 0.5,
+            "recall": 0.7916666666666666,
+            "f1": 0.6129032258064516,
+            "support": 24
+          },
+          "medium": {
+            "precision": 0.3,
+            "recall": 0.21428571428571427,
+            "f1": 0.25,
+            "support": 14
+          },
+          "high": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 6
+          },
+          "urgent": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 4
+          }
+        },
+        "confusion": {
+          "labels": [
+            "low",
+            "medium",
+            "high",
+            "urgent"
+          ],
+          "matrix": [
+            [
+              19,
+              5,
+              0,
+              0
+            ],
+            [
+              11,
+              3,
+              0,
+              0
+            ],
+            [
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "sentiment": {
+        "n": 48,
+        "accuracy": 0.6666666666666666,
+        "macro_f1": 0.2,
+        "per_class": {
+          "positive": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2
+          },
+          "neutral": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "support": 32
+          },
+          "negative": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 13
+          },
+          "angry": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 1
+          }
+        },
+        "confusion": {
+          "labels": [
+            "positive",
+            "neutral",
+            "negative",
+            "angry"
+          ],
+          "matrix": [
+            [
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              32,
+              0,
+              0
+            ],
+            [
+              0,
+              13,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "timing": {
+      "category": {
+        "fit_s": 0.046,
+        "predict_ms_per_ticket": 0.041
+      },
+      "priority": {
+        "fit_s": 0.012,
+        "predict_ms_per_ticket": 0.034
+      },
+      "sentiment": {
+        "fit_s": 0.015,
+        "predict_ms_per_ticket": 0.034
+      }
+    }
+  },
+  "demo_generic:embed": {
+    "run_id": "demo_generic_embed_20261031T115721Z",
+    "timestamp": "2026-10-31T11:57:21+00:00",
+    "dataset": "demo_generic",
+    "dataset_path": "eval/datasets/synthetic_labeled/demo_generic.csv",
+    "workspace": "demo_generic",
+    "predictor": "embed",
+    "n_train": 48,
+    "n_test": 48,
+    "verified_fraction": 0.0,
+    "targets": {
+      "category": {
+        "n": 48,
+        "accuracy": 0.4166666666666667,
+        "macro_f1": 0.38839285714285715,
+        "per_class": {
+          "Billing": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571,
+            "support": 6
+          },
+          "Technical issue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 6
+          },
+          "Account / access": {
+            "precision": 0.5714285714285714,
+            "recall": 0.6666666666666666,
+            "f1": 0.6153846153846154,
+            "support": 6
+          },
+          "Integration / API": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 6
+          },
+          "Feature request": {
+            "precision": 0.7142857142857143,
+            "recall": 0.8333333333333334,
+            "f1": 0.7692307692307693,
+            "support": 6
+          },
+          "General question": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 6
+          },
+          "Sales lead": {
+            "precision": 0.5714285714285714,
+            "recall": 0.6666666666666666,
+            "f1": 0.6153846153846154,
+            "support": 6
+          },
+          "Spam / ignore": {
+            "precision": 0.5,
+            "recall": 0.16666666666666666,
+            "f1": 0.25,
+            "support": 6
+          }
+        },
+        "confusion": {
+          "labels": [
+            "Billing",
+            "Technical issue",
+            "Account / access",
+            "Integration / API",
+            "Feature request",
+            "General question",
+            "Sales lead",
+            "Spam / ignore"
+          ],
+          "matrix": [
+            [
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              3,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              4,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              2,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              5,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              2,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              4,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      "priority": {
+        "n": 48,
+        "accuracy": 0.5833333333333334,
+        "macro_f1": 0.40550284629981026,
+        "per_class": {
+          "low": {
+            "precision": 0.6666666666666666,
+            "recall": 0.75,
+            "f1": 0.7058823529411765,
+            "support": 24
+          },
+          "medium": {
+            "precision": 0.47058823529411764,
+            "recall": 0.5714285714285714,
+            "f1": 0.5161290322580645,
+            "support": 14
+          },
+          "high": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1": 0.4,
+            "support": 6
+          },
+          "urgent": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 4
+          }
+        },
+        "confusion": {
+          "labels": [
+            "low",
+            "medium",
+            "high",
+            "urgent"
+          ],
+          "matrix": [
+            [
+              18,
+              5,
+              1,
+              0
+            ],
+            [
+              5,
+              8,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              2,
+              0
+            ],
+            [
+              2,
+              2,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "sentiment": {
+        "n": 48,
+        "accuracy": 0.6458333333333334,
+        "macro_f1": 0.3589396284829721,
+        "per_class": {
+          "positive": {
+            "precision": 0.16666666666666666,
+            "recall": 0.5,
+            "f1": 0.25,
+            "support": 2
+          },
+          "neutral": {
+            "precision": 0.7222222222222222,
+            "recall": 0.8125,
+            "f1": 0.7647058823529411,
+            "support": 32
+          },
+          "negative": {
+            "precision": 0.6666666666666666,
+            "recall": 0.3076923076923077,
+            "f1": 0.42105263157894735,
+            "support": 13
+          },
+          "angry": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 1
+          }
+        },
+        "confusion": {
+          "labels": [
+            "positive",
+            "neutral",
+            "negative",
+            "angry"
+          ],
+          "matrix": [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              4,
+              26,
+              2,
+              0
+            ],
+            [
+              1,
+              8,
+              4,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "timing": {
+      "category": {
+        "fit_s": 0.198,
+        "predict_ms_per_ticket": 0.012
+      },
+      "priority": {
+        "fit_s": 0.098,
+        "predict_ms_per_ticket": 0.007
+      },
+      "sentiment": {
+        "fit_s": 0.097,
+        "predict_ms_per_ticket": 0.007
+      }
+    }
+  },
+  "public_baseline:tfidf": {
+    "run_id": "public_baseline_tfidf_20261031T085604Z",
+    "timestamp": "2026-10-31T08:56:04+00:00",
+    "dataset": "public_baseline",
+    "dataset_path": "eval/datasets/public_baseline.csv",
+    "workspace": null,
+    "predictor": "tfidf",
+    "n_train": 1540,
+    "n_test": 660,
+    "verified_fraction": null,
+    "targets": {
+      "category": {
+        "n": 660,
+        "accuracy": 0.9954545454545455,
+        "macro_f1": 0.9954543350022204,
+        "per_class": {
+          "ACCOUNT": {
+            "precision": 1.0,
+            "recall": 0.9833333333333333,
+            "f1": 0.9915966386554622,
+            "support": 60
+          },
+          "CANCEL": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "CONTACT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "DELIVERY": {
+            "precision": 0.9836065573770492,
+            "recall": 1.0,
+            "f1": 0.9917355371900827,
+            "support": 60
+          },
+          "FEEDBACK": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "INVOICE": {
+            "precision": 0.9836065573770492,
+            "recall": 1.0,
+            "f1": 0.9917355371900827,
+            "support": 60
+          },
+          "ORDER": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "PAYMENT": {
+            "precision": 0.9833333333333333,
+            "recall": 0.9833333333333333,
+            "f1": 0.9833333333333333,
+            "support": 60
+          },
+          "REFUND": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "SHIPPING": {
+            "precision": 1.0,
+            "recall": 0.9833333333333333,
+            "f1": 0.9915966386554622,
+            "support": 60
+          },
+          "SUBSCRIPTION": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          }
+        },
+        "confusion": {
+          "labels": [
+            "ACCOUNT",
+            "CANCEL",
+            "CONTACT",
+            "DELIVERY",
+            "FEEDBACK",
+            "INVOICE",
+            "ORDER",
+            "PAYMENT",
+            "REFUND",
+            "SHIPPING",
+            "SUBSCRIPTION"
+          ],
+          "matrix": [
+            [
+              59,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              60,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              60,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              60,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              60,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              60,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              60,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              59,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              60,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              59,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              60
+            ]
+          ]
+        }
+      }
+    },
+    "timing": {
+      "category": {
+        "fit_s": 0.131,
+        "predict_ms_per_ticket": 0.009
+      }
+    }
+  },
+  "public_baseline:embed": {
+    "run_id": "public_baseline_embed_20261031T085610Z",
+    "timestamp": "2026-10-31T08:56:10+00:00",
+    "dataset": "public_baseline",
+    "dataset_path": "eval/datasets/public_baseline.csv",
+    "workspace": null,
+    "predictor": "embed",
+    "n_train": 1540,
+    "n_test": 660,
+    "verified_fraction": null,
+    "targets": {
+      "category": {
+        "n": 660,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "ACCOUNT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "CANCEL": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "CONTACT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "DELIVERY": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "FEEDBACK": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "INVOICE": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "ORDER": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "PAYMENT": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "REFUND": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "SHIPPING": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          },
+          "SUBSCRIPTION": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 60
+          }
+        },
+        "confusion": {
+          "labels": [
+            "ACCOUNT",
+            "CANCEL",
+            "CONTACT",
+            "DELIVERY",
+            "FEEDBACK",
+            "INVOICE",
+            "ORDER",
+            "PAYMENT",
+            "REFUND",
+            "SHIPPING",
+            "SUBSCRIPTION"
+          ],
+          "matrix": [
+            [
+              60,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              60,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              60,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              60,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              60,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              60,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              60,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              60,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              60,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              60,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              60
+            ]
+          ]
+        }
+      }
+    },
+    "timing": {
+      "category": {
+        "fit_s": 7.204,
+        "predict_ms_per_ticket": 3.41
+      }
+    }
+  },
+  "demo_generic:llm": {
+    "run_id": "demo_generic_llm_20261031T115725Z",
+    "timestamp": "2026-10-31T11:57:25+00:00",
+    "dataset": "demo_generic",
+    "dataset_path": "eval/datasets/synthetic_labeled/demo_generic.csv",
+    "workspace": "demo_generic",
+    "predictor": "llm",
+    "n_train": 48,
+    "n_test": 48,
+    "verified_fraction": 0.0,
+    "targets": {
+      "category": {
+        "n": 48,
+        "accuracy": 0.8333333333333334,
+        "macro_f1": 0.8300054112554113,
+        "per_class": {
+          "Billing": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 6
+          },
+          "Technical issue": {
+            "precision": 0.6,
+            "recall": 1.0,
+            "f1": 0.75,
+            "support": 6
+          },
+          "Account / access": {
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "f1": 0.9090909090909091,
+            "support": 6
+          },
+          "Integration / API": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "support": 6
+          },
+          "Feature request": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571,
+            "support": 6
+          },
+          "General question": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571,
+            "support": 6
+          },
+          "Sales lead": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "support": 6
+          },
+          "Spam / ignore": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "support": 6
+          }
+        },
+        "confusion": {
+          "labels": [
+            "Billing",
+            "Technical issue",
+            "Account / access",
+            "Integration / API",
+            "Feature request",
+            "General question",
+            "Sales lead",
+            "Spam / ignore"
+          ],
+          "matrix": [
+            [
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              2,
+              1,
+              3,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              4
+            ]
+          ]
+        }
+      },
+      "priority": {
+        "n": 48,
+        "accuracy": 0.7291666666666666,
+        "macro_f1": 0.6243818681318681,
+        "per_class": {
+          "low": {
+            "precision": 0.84,
+            "recall": 0.875,
+            "f1": 0.8571428571428571,
+            "support": 24
+          },
+          "medium": {
+            "precision": 0.6666666666666666,
+            "recall": 0.5714285714285714,
+            "f1": 0.6153846153846154,
+            "support": 14
+          },
+          "high": {
+            "precision": 0.5,
+            "recall": 0.8333333333333334,
+            "f1": 0.625,
+            "support": 6
+          },
+          "urgent": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4,
+            "support": 4
+          }
+        },
+        "confusion": {
+          "labels": [
+            "low",
+            "medium",
+            "high",
+            "urgent"
+          ],
+          "matrix": [
+            [
+              21,
+              3,
+              0,
+              0
+            ],
+            [
+              4,
+              8,
+              2,
+              0
+            ],
+            [
+              0,
+              1,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              3,
+              1
+            ]
+          ]
+        }
+      },
+      "sentiment": {
+        "n": 48,
+        "accuracy": 0.7708333333333334,
+        "macro_f1": 0.6112676056338028,
+        "per_class": {
+          "positive": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2
+          },
+          "neutral": {
+            "precision": 0.7692307692307693,
+            "recall": 0.9375,
+            "f1": 0.8450704225352113,
+            "support": 32
+          },
+          "negative": {
+            "precision": 0.8571428571428571,
+            "recall": 0.46153846153846156,
+            "f1": 0.6,
+            "support": 13
+          },
+          "angry": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          }
+        },
+        "confusion": {
+          "labels": [
+            "positive",
+            "neutral",
+            "negative",
+            "angry"
+          ],
+          "matrix": [
+            [
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              1,
+              30,
+              1,
+              0
+            ],
+            [
+              0,
+              7,
+              6,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    "timing": {
+      "category": {
+        "fit_s": 0.0,
+        "predict_ms_per_ticket": 0.519
+      },
+      "priority": {
+        "fit_s": 0.0,
+        "predict_ms_per_ticket": 0.21
+      },
+      "sentiment": {
+        "fit_s": 0.0,
+        "predict_ms_per_ticket": 0.22
+      }
+    },
+    "llm_usage": {
+      "category": {
+        "tickets": 48,
+        "failed": 0,
+        "calls": 48,
+        "cached_calls": 48,
+        "providers": {
+          "groq": 48
+        },
+        "tokens_in_per_ticket": 590.6,
+        "tokens_out_per_ticket": 74.5,
+        "uncached_latency_ms_per_ticket": 0.0
+      },
+      "priority": {
+        "tickets": 48,
+        "failed": 0,
+        "calls": 48,
+        "cached_calls": 48,
+        "providers": {
+          "groq": 48
+        },
+        "tokens_in_per_ticket": 590.6,
+        "tokens_out_per_ticket": 74.5,
+        "uncached_latency_ms_per_ticket": 0.0
+      },
+      "sentiment": {
+        "tickets": 48,
+        "failed": 0,
+        "calls": 48,
+        "cached_calls": 48,
+        "providers": {
+          "groq": 48
+        },
+        "tokens_in_per_ticket": 590.6,
+        "tokens_out_per_ticket": 74.5,
+        "uncached_latency_ms_per_ticket": 0.0
+      }
+    }
+  },
+  "demo_generic:retrieval": {
+    "run_id": "demo_generic_retrieval_20261031T180021Z",
+    "timestamp": "2026-10-31T18:00:21+00:00",
+    "dataset": "demo_generic",
+    "workspace": "demo_generic",
+    "predictor": "retrieval",
+    "split": "test",
+    "kb_chunks": 61,
+    "retrieval": {
+      "k": 4,
+      "n": 32,
+      "recall_at_k": 0.969,
+      "mrr": 0.953,
+      "misses": [
+        {
+          "id": "dg-052",
+          "expected": [
+            "support-and-status"
+          ],
+          "got": [
+            "scheduling",
+            "scheduling",
+            "integrations-calendar",
+            "scheduling"
+          ]
+        }
+      ]
+    }
+  },
+  "demo_generic:pipeline": {
+    "run_id": "demo_generic_pipeline_20261031T182308Z",
+    "timestamp": "2026-10-31T18:23:08+00:00",
+    "dataset": "demo_generic",
+    "workspace": "demo_generic",
+    "predictor": "pipeline",
+    "split": "test",
+    "kb_chunks": 61,
+    "retrieval": {
+      "k": 4,
+      "n": 32,
+      "recall_at_k": 0.969,
+      "mrr": 0.953,
+      "misses": [
+        {
+          "id": "dg-052",
+          "expected": [
+            "support-and-status"
+          ],
+          "got": [
+            "scheduling",
+            "scheduling",
+            "integrations-calendar",
+            "scheduling"
+          ]
+        }
+      ]
+    },
+    "pipeline": {
+      "n": 48,
+      "failed": 0,
+      "drafted": 46,
+      "draft_skipped": 2,
+      "draft_errors": 0,
+      "answerable_n": 32,
+      "grounded_rate": 0.906,
+      "source_hit_rate": 1.0,
+      "unanswerable_n": 10,
+      "abstain_rate": 0.9,
+      "citation_ok_rate": 1.0,
+      "escalation": {
+        "tp": 7,
+        "fp": 14,
+        "fn": 0,
+        "precision": 0.333,
+        "recall": 1.0,
+        "reasons": {
+          "no_grounding": 16,
+          "keyword": 3,
+          "risk_flag": 7,
+          "sentiment": 1
+        }
+      },
+      "risk_escalation": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "providers": {
+        "groq": 94
+      },
+      "provider_label": "groq",
+      "tokens_per_ticket": 1728.0,
+      "uncached_latency_ms_per_ticket": 0.0
+    }
+  },
+  "demo_generic:llm_fewshot3": {
+    "run_id": "demo_generic_llm_fewshot_20261102T062949Z",
+    "timestamp": "2026-11-02T06:29:49+00:00",
+    "dataset": "demo_generic",
+    "workspace": "demo_generic",
+    "predictor": "llm_fewshot3",
+    "n_train": 48,
+    "n_test": 48,
+    "examples_from": "train split gold labels (simulated agent corrections)",
+    "targets": {
+      "category": {
+        "n": 48,
+        "accuracy": 0.8333333333333334,
+        "macro_f1": 0.8351148851148851,
+        "per_class": {
+          "Billing": {
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "f1": 0.9090909090909091,
+            "support": 6
+          },
+          "Technical issue": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "support": 6
+          },
+          "Account / access": {
+            "precision": 0.7142857142857143,
+            "recall": 0.8333333333333334,
+            "f1": 0.7692307692307693,
+            "support": 6
+          },
+          "Integration / API": {
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "f1": 0.9090909090909091,
+            "support": 6
+          },
+          "Feature request": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571,
+            "support": 6
+          },
+          "General question": {
+            "precision": 0.8,
+            "recall": 0.6666666666666666,
+            "f1": 0.7272727272727273,
+            "support": 6
+          },
+          "Sales lead": {
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "f1": 0.9090909090909091,
+            "support": 6
+          },
+          "Spam / ignore": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "support": 6
+          }
+        },
+        "confusion": {
+          "labels": [
+            "Billing",
+            "Technical issue",
+            "Account / access",
+            "Integration / API",
+            "Feature request",
+            "General question",
+            "Sales lead",
+            "Spam / ignore"
+          ],
+          "matrix": [
+            [
+              5,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              5,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              1,
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              5,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              4
+            ]
+          ]
+        }
+      },
+      "priority": {
+        "n": 48,
+        "accuracy": 0.625,
+        "macro_f1": 0.5663492891613408,
+        "per_class": {
+          "low": {
+            "precision": 0.8823529411764706,
+            "recall": 0.625,
+            "f1": 0.7317073170731707,
+            "support": 24
+          },
+          "medium": {
+            "precision": 0.47368421052631576,
+            "recall": 0.6428571428571429,
+            "f1": 0.5454545454545454,
+            "support": 14
+          },
+          "high": {
+            "precision": 0.45454545454545453,
+            "recall": 0.8333333333333334,
+            "f1": 0.5882352941176471,
+            "support": 6
+          },
+          "urgent": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4,
+            "support": 4
+          }
+        },
+        "confusion": {
+          "labels": [
+            "low",
+            "medium",
+            "high",
+            "urgent"
+          ],
+          "matrix": [
+            [
+              15,
+              9,
+              0,
+              0
+            ],
+            [
+              2,
+              9,
+              3,
+              0
+            ],
+            [
+              0,
+              1,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              3,
+              1
+            ]
+          ]
+        }
+      },
+      "sentiment": {
+        "n": 48,
+        "accuracy": 0.8333333333333334,
+        "macro_f1": 0.8436100131752305,
+        "per_class": {
+          "positive": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "support": 2
+          },
+          "neutral": {
+            "precision": 0.8529411764705882,
+            "recall": 0.90625,
+            "f1": 0.8787878787878788,
+            "support": 32
+          },
+          "negative": {
+            "precision": 0.8,
+            "recall": 0.6153846153846154,
+            "f1": 0.6956521739130435,
+            "support": 13
+          },
+          "angry": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          }
+        },
+        "confusion": {
+          "labels": [
+            "positive",
+            "neutral",
+            "negative",
+            "angry"
+          ],
+          "matrix": [
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              29,
+              2,
+              0
+            ],
+            [
+              0,
+              5,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    "feedback_gain": {
+      "k": 3,
+      "by_target": {
+        "category": {
+          "zero_shot_accuracy": 0.8333333333333334,
+          "few_shot_accuracy": 0.8333333333333334,
+          "accuracy_delta": 0.0,
+          "macro_f1_delta": 0.005
+        },
+        "priority": {
+          "zero_shot_accuracy": 0.7291666666666666,
+          "few_shot_accuracy": 0.625,
+          "accuracy_delta": -0.104,
+          "macro_f1_delta": -0.058
+        },
+        "sentiment": {
+          "zero_shot_accuracy": 0.7708333333333334,
+          "few_shot_accuracy": 0.8333333333333334,
+          "accuracy_delta": 0.062,
+          "macro_f1_delta": 0.232
+        }
+      },
+      "usage_zero_shot": {
+        "calls": 48,
+        "cached_calls": 48,
+        "tokens": 31925,
+        "failed": 0,
+        "tokens_per_ticket": 665.1
+      },
+      "usage_few_shot": {
+        "calls": 48,
+        "cached_calls": 47,
+        "tokens": 41872,
+        "failed": 0,
+        "tokens_per_ticket": 872.3
+      }
+    }
+  }
+}

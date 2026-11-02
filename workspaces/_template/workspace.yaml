@@ -1,0 +1,42 @@
+# Copy this folder to workspaces/<your_workspace>/ and edit.
+name: my_workspace
+description: Unaffiliated demo built from public help-center content
+product_name: Example Product
+categories:
+  - Billing
+  - Technical issue
+  - Account / access
+  - Integration / API
+  - Feature request
+  - General question
+  - Sales lead
+  - Spam / ignore
+skip_draft_categories: [Spam / ignore]   # no reply is drafted for these
+priority_rubric:
+  urgent: service down for many users, security incident, data loss
+  high: single user or one key feature fully blocked, billing error, angry customer
+  medium: degraded feature with a workaround, configuration problem, sales opportunity
+  low: how-to question, feature request, feedback, spam
+tone:
+  style: friendly, concise, professional
+  sign_off: "Best regards,\nSupport Team"
+escalation:
+  always_escalate_keywords: [refund, chargeback, lawyer, legal, GDPR, data breach, cancel contract]
+  escalate_on_risk_flags: [legal, refund_dispute, security, data_loss, injection_attempt]
+  min_confidence: 0.6
+  escalate_on_sentiment: [angry]
+  escalate_if_no_grounding: true
+  escalate_on_citation_violation: true
+kb:
+  sources:
+    - type: url
+      value: https://example.com/help
+    - type: markdown_dir
+      value: ./kb
+  chunk_size: 500
+  top_k: 4
+corrections:
+  top_k: 3
+llm:
+  chain: [groq, cerebras, openrouter, ollama]
+  model_overrides: {}
