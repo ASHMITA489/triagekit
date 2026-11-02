@@ -74,7 +74,8 @@ decisions without asking.
   (render.yaml Blueprint: docker, free, singapore, healthCheckPath /api/health,
   autoDeployTrigger checksPass, LLM_CHAIN without ollama, GROQ_API_KEY prompted). Measured
   container peak 355 MB under a 512 MB limit. Fallback: local docker + `cloudflared tunnel`.
-- Still open: user creates the Render Blueprint (needs their account), 90-second video
+- Deployed: https://triagekit.onrender.com (verified 2026-11-02: seeded demo + live Groq ticket).
+- Still open: 90-second video
   (user), LLM-as-judge eval, feedback-gain decision, seed only covers the 48 test tickets.
 
 ## Commands (Windows PowerShell, venv in .venv)

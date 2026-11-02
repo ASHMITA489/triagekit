@@ -5,6 +5,9 @@ priority and sentiment, drafts replies **grounded in your help center with cited
 escalates risky tickets to a human with visible reasons, and learns from agent corrections.
 It runs entirely on free open models.
 
+**Live demo: [triagekit.onrender.com](https://triagekit.onrender.com)** (free instance: the first
+visit after 15 idle minutes takes about a minute to wake up).
+
 > Unaffiliated portfolio project. Synthetic and public data only; no real customer data.
 
 ## Results
