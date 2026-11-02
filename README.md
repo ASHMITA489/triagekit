@@ -88,8 +88,9 @@ key. New tickets need at least one provider key, or a local Ollama.
 **Deploy free on Render**: [`render.yaml`](render.yaml) defines a free Docker web service.
 In the Render dashboard choose **New → Blueprint**, pick this repo, and paste a `GROQ_API_KEY`
 when prompted. Free instances sleep after 15 minutes idle, so the first visit takes about a
-minute; the container re-seeds the demo tickets on every start (512 MB is enough: it peaks at
-~355 MB).
+minute. The Docker build crawls the Zendesk help center (robots.txt honoured), indexes both
+knowledge bases and seeds the demo tickets, so a fresh container never embeds at startup
+(about 50 s to healthy at Render's 0.1 CPU; 512 MB is enough, it peaks at ~355 MB).
 
 **Local development** (Windows PowerShell; `make` targets exist for macOS/Linux):
 

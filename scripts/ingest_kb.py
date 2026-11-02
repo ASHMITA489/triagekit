@@ -23,7 +23,10 @@ def main(argv: list[str] | None = None) -> int:
 
     ws = load_workspace(args.workspace)
     with session_factory(get_engine())() as session:
-        retriever, stats = build_retriever(ws, session, Embedder())
+        embedder = Embedder(
+            on_progress=lambda done, total: print(f"  embedded {done}/{total}", flush=True)
+        )
+        retriever, stats = build_retriever(ws, session, embedder)
     print(
         f"{ws.name}: {len(retriever.chunks)} chunks "
         f"(added {stats.added}, updated {stats.updated}, unchanged {stats.unchanged}, "

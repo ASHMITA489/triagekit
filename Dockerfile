@@ -33,6 +33,18 @@ COPY app/ app/
 COPY eval/ eval/
 COPY scripts/ scripts/
 COPY workspaces/ workspaces/
+
+# Build the KB index and the seeded demo tickets into the image (data/triagekit.sqlite + the
+# embedding cache), so a free host with 0.1 CPU and an ephemeral disk never embeds at startup
+# (seeding there took ~110 s). Remote help centers are crawled here (robots.txt honoured); the
+# snapshot stays out of git (copyright) but lives in the image. A failed crawl fails the
+# build, and Render keeps the previous deploy live. Skip with --build-arg CRAWL_WORKSPACES=""
+ARG CRAWL_WORKSPACES="vendor_zendesk"
+ARG INDEX_WORKSPACES="demo_generic"
+RUN for ws in $CRAWL_WORKSPACES; do python -m scripts.crawl_kb --workspace "$ws" || exit 1; done \
+    && for ws in $INDEX_WORKSPACES; do python -m scripts.ingest_kb --workspace "$ws" || exit 1; done \
+    && python -m scripts.seed_demo load
+
 COPY --from=frontend /frontend/dist frontend/dist
 
 RUN useradd --create-home --uid 1000 triagekit \
@@ -44,5 +56,5 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
     CMD python -c "import os,urllib.request; urllib.request.urlopen(f'http://localhost:{os.environ[\"PORT\"]}/api/health', timeout=4)"
 
-# Seed precomputed demo tickets into an empty DB (free hosts have ephemeral disks), then serve.
+# The image already holds the seeded DB; `load` re-seeds only an empty data volume, then serve.
 CMD ["sh", "-c", "python -m scripts.seed_demo load && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]

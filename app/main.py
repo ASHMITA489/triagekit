@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api import metrics, tickets, webhooks, workspaces
 from app.api.deps import default_paste_limiter
 from app.core.processing import TriageService, Worker
+from app.ingestion.zendesk_source import ZendeskClient, ZendeskConfig, ZendeskWriteback
 from app.paths import ROOT
 
 FRONTEND_DIST = ROOT / "frontend" / "dist"
@@ -33,14 +34,26 @@ def create_app(
     service: TriageService | None = None,
     sync_processing: bool = False,
     frontend_dist: Path | None = FRONTEND_DIST,
+    zendesk: ZendeskConfig | None = None,
+    zendesk_client: ZendeskClient | None = None,
 ) -> FastAPI:
-    """sync_processing runs the pipeline inline (tests); otherwise a worker thread does it."""
+    """sync_processing runs the pipeline inline (tests); otherwise a worker thread does it.
+    Zendesk settings come from the environment unless given."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if app.state.service is None:
             app.state.service = default_service()
             app.state.worker = Worker(app.state.service, sync=sync_processing)
+        cfg: ZendeskConfig = app.state.zendesk
+        if cfg.can_write_back:
+            app.state.service.add_listener(
+                ZendeskWriteback(app.state.service.sessions, cfg, zendesk_client)
+            )
+            logging.getLogger(__name__).info(
+                "Zendesk write-back on: %s.zendesk.com -> workspace %s", cfg.subdomain,
+                cfg.workspace,
+            )
         app.state.worker.start()
         yield
         app.state.worker.stop()
@@ -49,6 +62,7 @@ def create_app(
     app.state.service = service
     app.state.worker = Worker(service, sync=sync_processing) if service else None
     app.state.paste_limiter = default_paste_limiter()
+    app.state.zendesk = zendesk or ZendeskConfig.from_env()
 
     for module in (tickets, workspaces, metrics, webhooks):
         app.include_router(module.router)

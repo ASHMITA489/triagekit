@@ -75,14 +75,33 @@ decisions without asking.
   autoDeployTrigger checksPass, LLM_CHAIN without ollama, GROQ_API_KEY prompted). Measured
   container peak 355 MB under a 512 MB limit. Fallback: local docker + `cloudflared tunnel`.
 - Deployed: https://triagekit.onrender.com (verified 2026-11-02: seeded demo + live Groq ticket).
+- Step 6 (items 1-3 done, committed 2026-11-03, not pushed yet):
+  - KB crawler: app/ingestion/web.py (robots.txt-aware Fetcher, 1 s delay, 429 Retry-After;
+    `zendesk_help_center` via the public HC API; `crawl_site` same-host BFS), html_to_md.py,
+    scripts/crawl_kb.py. KBSource types url | markdown_dir | zendesk_help_center. Snapshots in
+    workspaces/<ws>/kb_snapshot/ (gitignored for copyright; baked into the Docker image).
+  - workspaces/vendor_zendesk: 11 categories, 15 HC sections -> 441 articles, 1,155 chunks;
+    20 synthetic tickets in tickets.csv.
+  - Zendesk adapter: app/ingestion/zendesk_source.py + POST /api/webhooks/zendesk (HMAC
+    signature, dedupe by `zendesk-<id>`, fetches the ticket if the body is empty). Write-back
+    via TriageService.add_listener: internal note (public false) + optional triagekit_* tags.
+    Retries only on 429 (a comment is not idempotent). Setup guide: docs/zendesk-setup.md.
+    Zendesk trial not started yet (user starts it when ready).
+  - Embedding speed: fastembed pads a batch to its longest text, so EMBED_BATCH defaults to 1
+    (21 chunks/s, 241 MB vs batch 64: 4/s, 1.25 GB); cache saved every 64 texts (resumable).
+  - Docker build crawls vendor_zendesk, indexes both KBs and seeds the demo DB: healthy in
+    ~50 s at 0.1 CPU / 512 MB (was 132 s); live zendesk ticket peaked at 309 MB.
+  - Worker test flake fixed: in-memory SQLite shares one connection; that test uses a file DB.
 - Still open: 90-second video
-  (user), LLM-as-judge eval, feedback-gain decision, seed only covers the 48 test tickets.
+  (user), LLM-as-judge eval, feedback-gain decision, seed only covers the 48 test tickets,
+  README/design-decisions sections for Step 6, Zendesk env vars on Render (dashboard).
 
 ## Commands (Windows PowerShell, venv in .venv)
 - Tests: `pytest -m "not slow"` (slow = needs model downloads)
 - Lint: `ruff check .`
 - Eval: `python -m eval.run_eval --dataset eval/datasets/synthetic_labeled/demo_generic.csv --workspace demo_generic --predictor tfidf`
 - KB index: `python -m scripts.ingest_kb --workspace demo_generic [--query "..."]`
+- KB crawl (remote sources, then index): `python -m scripts.crawl_kb --workspace vendor_zendesk [--no-index]`
 - Drafts eval: `python -m eval.run_draft_eval --workspace demo_generic [--retrieval-only] [--split train --out-dir <scratch>]`
   Tune on `--split train` (with `--out-dir` elsewhere); run test once for the reported number.
 - Feedback-gain eval: `python -m eval.run_feedback_eval --workspace demo_generic`

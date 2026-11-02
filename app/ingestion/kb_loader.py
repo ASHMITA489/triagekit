@@ -3,7 +3,8 @@
 Markdown articles are split at ``##`` headings (one section per chunk, so citations point at a
 specific section); sections longer than ``chunk_size`` words are split further at paragraph
 breaks. Chunk ids are ``<file stem>#<index>``: stable across reindexing and readable in the UI.
-URL crawling (robots.txt-aware) comes with the vendor workspace in Step 6.
+Remote sources (help-center URLs) are read from the snapshot written by ``scripts.crawl_kb``
+(see app/ingestion/web.py); their chunks carry the article URL as the source.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.ingestion.web import read_snapshot
 from app.workspace import WorkspaceConfig
 
 _H1 = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
@@ -103,14 +105,29 @@ def load_markdown_dir(directory: Path, max_words: int, base: Path | None = None)
     return chunks
 
 
+def load_snapshot(directory: Path, max_words: int) -> list[KBChunk]:
+    chunks: list[KBChunk] = []
+    for doc_id, url, markdown in read_snapshot(directory):
+        chunks.extend(chunk_markdown(doc_id, url, markdown, max_words))
+    return chunks
+
+
 def load_kb(ws: WorkspaceConfig) -> list[KBChunk]:
-    if any(s.type == "url" for s in ws.kb.sources):
-        raise NotImplementedError("URL KB sources are not supported yet (planned for Step 6)")
     chunks: list[KBChunk] = []
     for directory in ws.kb_dir_sources:
         if not directory.is_dir():
             raise FileNotFoundError(f"KB directory not found: {directory}")
         chunks.extend(load_markdown_dir(directory, ws.kb.chunk_size, base=ws.root))
+    for source in ws.kb.sources:
+        if not source.is_remote:
+            continue
+        directory = ws.snapshot_dir(source)
+        if not directory.is_dir() or not any(directory.glob("*.md")):
+            raise FileNotFoundError(
+                f"no crawled snapshot for {source.value}: "
+                f"run `python -m scripts.crawl_kb --workspace {ws.name}`"
+            )
+        chunks.extend(load_snapshot(directory, ws.kb.chunk_size))
     ids = [c.chunk_id for c in chunks]
     if len(set(ids)) != len(ids):
         raise ValueError("duplicate KB chunk ids: article file names must be unique per workspace")

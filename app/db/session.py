@@ -20,7 +20,8 @@ def get_engine(url: str | None = None) -> Engine:
         DEFAULT_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
         url = f"sqlite:///{DEFAULT_DB_PATH.as_posix()}"
     if url in ("sqlite://", "sqlite:///:memory:"):
-        # One shared in-memory DB across threads (tests, background worker).
+        # One in-memory DB on a single shared connection: visible from any thread, but not
+        # safe for concurrent use. Tests that run the background worker use a file DB.
         engine = create_engine(
             url, connect_args={"check_same_thread": False}, poolclass=StaticPool
         )

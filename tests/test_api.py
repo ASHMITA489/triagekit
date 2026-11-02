@@ -9,6 +9,7 @@ from app.api.deps import SlidingWindowLimiter
 from app.core.processing import TicketIn, TriageService, Worker
 from app.db.models import TicketRow
 from app.db.session import get_engine, session_factory
+from app.ingestion.zendesk_source import ZendeskConfig
 from app.llm.client import LLMClient
 from app.main import create_app
 from tests.fakes import FakeProvider, HashEmbedder, provider
@@ -48,7 +49,7 @@ def env():
         HashEmbedder(),
         client_factory=lambda ws: LLMClient([provider("fake")], client_factory=lambda p: fake),
     )
-    app = create_app(service, sync_processing=True, frontend_dist=None)
+    app = create_app(service, sync_processing=True, frontend_dist=None, zendesk=ZendeskConfig())
     with TestClient(app) as client:
         yield client, service, fake
 
@@ -214,7 +215,7 @@ def test_marked_wrong_without_correction_is_not_an_example(env):
 def test_workspaces_and_reindex(env):
     client, _, _ = env
     names = [w["name"] for w in client.get("/api/workspaces").json()]
-    assert names == [WS]  # _template is hidden
+    assert WS in names and "_template" not in names
     r = client.post(f"/api/workspaces/{WS}/reindex").json()
     assert r["chunks"] > 40 and r["unchanged"] + r["added"] + r["updated"] == r["chunks"]
     detail = client.get(f"/api/workspaces/{WS}").json()
@@ -272,10 +273,13 @@ def test_processing_error_marks_ticket_failed():
         assert t.status == "failed" and "no providers" in t.error
 
 
-def test_background_worker_processes_queue():
+def test_background_worker_processes_queue(tmp_path):
+    # A file DB like production: the in-memory one shares a single connection, and the
+    # worker writing while this thread polls is concurrent use of it ("API misuse").
+    engine = get_engine(f"sqlite:///{(tmp_path / 'worker.sqlite').as_posix()}")
     fake = FakeProvider(responder)
     service = TriageService(
-        session_factory(get_engine("sqlite://")),
+        session_factory(engine),
         HashEmbedder(),
         client_factory=lambda ws: LLMClient([provider("fake")], client_factory=lambda p: fake),
     )
@@ -295,6 +299,7 @@ def test_background_worker_processes_queue():
             assert [s.get(TicketRow, t).status for t in (pending, new)] == ["triaged", "triaged"]
     finally:
         worker.stop()
+        engine.dispose()
 
 
 def test_frontend_openapi_schema_is_up_to_date():

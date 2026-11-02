@@ -18,3 +18,4 @@ data/
 *.sqlite-*
 .vscode/
 .DS_Store
+workspaces/*/kb_snapshot/

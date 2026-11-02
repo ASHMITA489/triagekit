@@ -1,7 +1,9 @@
 # Render Blueprint: free Docker web service built from this repo's Dockerfile.
 # Dashboard -> New -> Blueprint -> pick this repo; Render prompts for GROQ_API_KEY.
 # Free plan: 512 MB / 0.1 CPU, sleeps after 15 min idle (~1 min cold start), ephemeral disk.
-# The container seeds precomputed demo tickets on every start, so restarts lose only feedback.
+# The image is built with the KB index and the seeded demo tickets, so restarts lose only
+# feedback and new tickets. The build crawls support.zendesk.com; if that fails, the build
+# fails and the previous deploy stays live.
 services:
   - type: web
     name: triagekit

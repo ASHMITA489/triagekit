@@ -61,7 +61,13 @@ class TriageService:
         self._workspaces: dict[str, WorkspaceConfig] = {}
         self._retrievers: dict[str, HybridRetriever] = {}
         self._clients: dict[str, LLMClient] = {}
+        self._listeners: list[Callable[[int], None]] = []
         self._lock = threading.Lock()
+
+    def add_listener(self, fn: Callable[[int], None]) -> None:
+        """Called with the ticket id after each new prediction is stored (e.g. helpdesk
+        write-back). Exceptions are logged, never propagated."""
+        self._listeners.append(fn)
 
     # --- per-workspace resources (cached) ---
 
@@ -193,6 +199,12 @@ class TriageService:
             ticket.status = result.status
             ticket.error = result.classify_error if result.status == "failed" else None
             s.commit()
+
+        for fn in self._listeners:
+            try:
+                fn(ticket_id)
+            except Exception:
+                log.exception("listener %r failed for ticket %s", fn, ticket_id)
 
 
 def prediction_row(ticket_id: int, r: TriageResult, few_shot_ids: list[int]) -> PredictionRow:

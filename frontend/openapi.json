@@ -597,6 +597,28 @@
         }
       }
     },
+    "/api/webhooks/zendesk": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Zendesk Webhook",
+        "description": "Zendesk trigger webhook (signed). Body: `{\"ticket_id\", \"subject\"?, \"body\"?}`; without\nsubject/body the ticket is fetched through the API. The result is written back to Zendesk\nas an internal note once triaged.",
+        "operationId": "zendesk_webhook_api_webhooks_zendesk_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "tags": [

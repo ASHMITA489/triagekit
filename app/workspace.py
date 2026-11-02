@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlparse
 
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -43,8 +45,24 @@ class EscalationConfig(BaseModel):
 
 
 class KBSource(BaseModel):
-    type: Literal["url", "markdown_dir"]
-    value: str
+    """markdown_dir is read directly; remote sources (url, zendesk_help_center) are crawled by
+    ``scripts.crawl_kb`` into a snapshot directory, which indexing then reads."""
+
+    type: Literal["url", "markdown_dir", "zendesk_help_center"]
+    value: str  # directory, start URL, or help-center base URL
+    locale: str = "en-us"  # zendesk_help_center
+    section_ids: list[int] = Field(default_factory=list)  # zendesk_help_center; empty = all
+    max_pages: int = Field(default=200, ge=1)  # articles (zendesk) or pages (url) to fetch
+
+    @property
+    def is_remote(self) -> bool:
+        return self.type != "markdown_dir"
+
+    @property
+    def snapshot_name(self) -> str:
+        parsed = urlparse(self.value)
+        raw = f"{parsed.netloc}{parsed.path}" + (f"-{self.locale}" if self.type != "url" else "")
+        return re.sub(r"[^A-Za-z0-9]+", "-", raw).strip("-").lower()
 
 
 class KBConfig(BaseModel):
@@ -102,6 +120,10 @@ class WorkspaceConfig(BaseModel):
         """markdown_dir KB sources, resolved relative to the workspace folder."""
         base = self.root or Path.cwd()
         return [base / s.value for s in self.kb.sources if s.type == "markdown_dir"]
+
+    def snapshot_dir(self, source: KBSource) -> Path:
+        """Where a remote source's crawled articles live (not committed)."""
+        return (self.root or Path.cwd()) / "kb_snapshot" / source.snapshot_name
 
 
 def load_workspace(name_or_path: str | Path) -> WorkspaceConfig:

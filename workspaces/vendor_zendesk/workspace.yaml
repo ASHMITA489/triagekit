@@ -1,0 +1,64 @@
+# Unaffiliated demo: tickets a Zendesk customer (an admin or agent) might send to Zendesk's
+# own support, answered from Zendesk's public help center. No logos or branding; the KB is
+# crawled from public pages (robots.txt respected) and never committed. Demo tickets are
+# synthetic.
+name: vendor_zendesk
+description: Unaffiliated demo built from Zendesk's public help center (support.zendesk.com). Synthetic tickets only.
+product_name: Zendesk
+categories:
+  - Billing / plans
+  - Account / sign-in
+  - Users / permissions
+  - Tickets / business rules
+  - Email channel
+  - Messaging / chat
+  - Help center
+  - Reporting / analytics
+  - API / integrations
+  - Feature request
+  - Spam / ignore
+skip_draft_categories: [Spam / ignore]   # no reply is drafted for these
+priority_rubric:
+  urgent: account-wide outage, tickets or email not arriving for the whole team, security incident, data loss
+  high: one agent or one channel fully blocked, billing error, angry customer
+  medium: a feature misbehaving with a workaround, configuration problem, sales question
+  low: how-to question, feature request, feedback, spam
+tone:
+  style: friendly, concise, professional; explain where to click in admin settings
+  sign_off: "Best regards,\nSupport Team"
+escalation:
+  always_escalate_keywords: [refund, chargeback, lawyer, legal, GDPR, data breach, cancel contract, account compromised]
+  escalate_on_risk_flags: [legal, refund_dispute, security, data_loss, injection_attempt]
+  min_confidence: 0.6
+  escalate_on_sentiment: [angry]
+  escalate_if_no_grounding: true
+  escalate_on_citation_violation: true
+kb:
+  sources:
+    - type: zendesk_help_center
+      value: https://support.zendesk.com
+      locale: en-us
+      max_pages: 500
+      section_ids:            # "Help and FAQs" sections (FAQ articles read most like tickets)
+        - 4405298878874       # Help with payments and billing
+        - 4405298881178       # Help with plans and pricing
+        - 4405298881562       # General account administration
+        - 4405298900122       # How to solve general issues with the account
+        - 4405298900890       # Account settings of the ticketing system
+        - 6279947161626       # Users, groups, and organizations
+        - 5322740495642       # Triggers and automations
+        - 4405298901274       # General questions and issues about tickets
+        - 4405298901658       # How to solve issues with the email channel
+        - 5322462753050       # General questions about email and email templates
+        - 4405298908954       # API and SDK
+        - 4405303742362       # How to manage the help center
+        - 4405303730330       # How to fix issues in Zendesk messaging
+        - 4405298850586       # Reporting and analytics admin questions
+        - 4405298855194       # How to solve unexpected issues with reports
+  chunk_size: 400
+  top_k: 4
+corrections:
+  top_k: 3
+llm:
+  chain: [groq, cerebras, openrouter, ollama]
+  model_overrides: {}

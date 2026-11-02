@@ -72,11 +72,12 @@ def test_demo_kb_loads():
     assert all(c.source.startswith("kb/") for c in chunks)
 
 
-def test_url_sources_not_supported_yet():
+def test_url_source_without_snapshot_points_to_crawl(tmp_path):
     ws = WorkspaceConfig.model_validate(
         WS.model_dump() | {"kb": {"sources": [{"type": "url", "value": "https://example.com"}]}}
     )
-    with pytest.raises(NotImplementedError):
+    ws.root = tmp_path
+    with pytest.raises(FileNotFoundError, match="scripts.crawl_kb"):
         load_kb(ws)
 
 
