@@ -70,7 +70,11 @@ decisions without asking.
   Verified: container serves seeded demo without a key; with .env a live ticket triages.
 - Git: repo https://github.com/ASHMITA489/triagekit (PRIVATE until the user decides to make it
   public for outreach), branch main, CI green on first push (python + frontend jobs).
-- Still open: deploy to a free host (needs the user's account; ask first), 90-second video
+- Hosting: HF Docker Spaces need PRO since ~Jul 2026; Koyeb needs a card. Chosen: Render free
+  (render.yaml Blueprint: docker, free, singapore, healthCheckPath /api/health,
+  autoDeployTrigger checksPass, LLM_CHAIN without ollama, GROQ_API_KEY prompted). Measured
+  container peak 355 MB under a 512 MB limit. Fallback: local docker + `cloudflared tunnel`.
+- Still open: user creates the Render Blueprint (needs their account), 90-second video
   (user), LLM-as-judge eval, feedback-gain decision, seed only covers the 48 test tickets.
 
 ## Commands (Windows PowerShell, venv in .venv)

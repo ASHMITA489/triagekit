@@ -1,0 +1,27 @@
+# Render Blueprint: free Docker web service built from this repo's Dockerfile.
+# Dashboard -> New -> Blueprint -> pick this repo; Render prompts for GROQ_API_KEY.
+# Free plan: 512 MB / 0.1 CPU, sleeps after 15 min idle (~1 min cold start), ephemeral disk.
+# The container seeds precomputed demo tickets on every start, so restarts lose only feedback.
+services:
+  - type: web
+    name: triagekit
+    runtime: docker
+    plan: free
+    region: singapore          # fixed after creation
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass   # deploy only after GitHub CI passes
+    buildFilter:
+      ignoredPaths:            # docs-only changes don't trigger a rebuild
+        - "**/*.md"
+        - docs/**
+        - tests/**
+    envVars:
+      - key: GROQ_API_KEY      # free key from console.groq.com; prompted on first setup
+        sync: false
+      - key: LLM_CHAIN         # no Ollama on Render; hosted providers without a key are skipped
+        value: groq,cerebras,openrouter
+      - key: PASTE_RATE_PER_MIN
+        value: "5"
