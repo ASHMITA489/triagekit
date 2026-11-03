@@ -3,7 +3,7 @@
 A helpdesk-agnostic triage and agent-assist engine. It classifies support tickets, scores
 priority and sentiment, drafts replies **grounded in your help center with cited sources**,
 escalates risky tickets to a human with visible reasons, and learns from agent corrections.
-It runs entirely on free open models.
+It runs entirely on free open models, and plugs into Zendesk as an internal-note copilot.
 
 **Live demo: [triagekit.onrender.com](https://triagekit.onrender.com)** (free instance: the first
 visit after 15 idle minutes takes about a minute to wake up).
@@ -46,7 +46,7 @@ Full numbers: [`eval/results/results.md`](eval/results/results.md).
 
 ```mermaid
 flowchart LR
-    A[CSV / paste / webhook] --> B[Normalize<br/>strip HTML, quotes, signatures]
+    A[CSV / paste / webhook<br/>Zendesk trigger] --> B[Normalize<br/>strip HTML, quotes, signatures]
     B --> C[Mask PII<br/>only masked text is stored]
     C --> D[Classify<br/>LLM call 1 + similar corrections]
     D -->|Spam| H
@@ -57,6 +57,7 @@ flowchart LR
     H --> I[(SQLite<br/>prediction + trace)]
     I --> J[React UI: inbox, ticket, metrics]
     J -->|agent feedback| D
+    I --> Z[Zendesk<br/>internal note + tags]
 ```
 
 - **Two LLM calls per ticket**: classify (category, priority, sentiment, confidence, risk flags),
@@ -71,6 +72,35 @@ flowchart LR
   prompt-injection cases are covered by tests; PII is masked before any model call or storage.
 - **Config-driven workspaces**: categories, priority rubric, tone, escalation rules and KB per
   vendor in [`workspace.yaml`](workspaces/demo_generic/workspace.yaml).
+
+## Workspaces in the demo
+
+| Workspace | Knowledge base | Tickets |
+|---|---|---|
+| `demo_generic` (fictional "Acme Scheduler") | 19 hand-written articles | 96 synthetic, labeled; the benchmark above |
+| `vendor_zendesk` | 441 public articles from support.zendesk.com, 1,155 chunks | 20 synthetic, unlabeled |
+
+The Zendesk knowledge base is crawled from the public Help Center API by
+[`scripts/crawl_kb.py`](scripts/crawl_kb.py), which checks robots.txt on every request and
+waits between requests. The articles are not committed to this repo (they belong to Zendesk);
+the Docker build crawls them fresh. A plain website works too (`type: url` in
+`workspace.yaml`): the crawler stays on the start URL's host and path.
+
+## Zendesk integration
+
+A Zendesk trigger posts each new ticket to `POST /api/webhooks/zendesk`. TriageKit triages it
+and writes the result back as an **internal note**, never a public reply, plus optional tags
+(`triagekit_billing_plans`, `triagekit_priority_high`, `triagekit_escalate`) for views and
+routing. The note shows the category, priority, escalation reasons, the suggested reply and
+its cited article links, so the agent decides what to send.
+
+- Requests are verified with the webhook's HMAC signature; Zendesk's retries are deduplicated
+  by ticket id.
+- Only masked text is stored. If the trigger sends no body, the ticket is fetched by API.
+- Write-back retries only on rate limits: a timed-out comment may already have been posted,
+  and a second copy is worse than a missing note.
+
+Setup takes about 15 minutes on a free trial: [docs/zendesk-setup.md](docs/zendesk-setup.md).
 
 ## Quickstart
 
@@ -97,8 +127,9 @@ knowledge bases and seeds the demo tickets, so a fresh container never embeds at
 ```powershell
 python -m venv .venv; .venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
-pytest -m "not slow"                                   # ~200 tests, no network
+pytest -m "not slow"                                   # ~220 tests, no network
 python -m scripts.ingest_kb --workspace demo_generic   # index the help-center articles
+python -m scripts.crawl_kb --workspace vendor_zendesk  # crawl + index Zendesk's (~1 min)
 cd frontend; npm install --include=dev; npm run build; cd ..
 python -m uvicorn app.main:app --port 8000             # http://localhost:8000
 ```
@@ -122,8 +153,11 @@ reported number.
 ## Onboarding a new workspace
 
 1. Copy `workspaces/_template` to `workspaces/<name>` and edit `workspace.yaml`.
-2. Put help-center articles as Markdown in `workspaces/<name>/kb/` (`##` sections become chunks).
-3. Index with `python -m scripts.ingest_kb --workspace <name>` or the **Reindex** button.
+2. Point the KB at your help center: Markdown files in `workspaces/<name>/kb/` (`##` sections
+   become chunks), a website (`type: url`), or a Zendesk Help Center
+   (`type: zendesk_help_center`, optionally limited to `section_ids`).
+3. For remote sources, crawl with `python -m scripts.crawl_kb --workspace <name>`; for local
+   files, index with `python -m scripts.ingest_kb --workspace <name>` or the **Reindex** button.
 
 ## Limitations
 
@@ -134,6 +168,10 @@ reported number.
   splits; it is used only as a pipeline sanity check.
 - The citation check proves a draft cites retrieved sources, not that every sentence is
   supported by them. An LLM-as-judge eval (different model from the drafter) is planned.
+- `vendor_zendesk` has no labeled tickets, so it demonstrates retrieval over a real help
+  center at scale but adds no accuracy numbers.
+- The Zendesk adapter is tested against a mocked Zendesk API (signature, retries, note format,
+  rate limits); it has not yet been run against a live Zendesk account.
 - Free tiers change models and limits; model names live only in config and were verified on
   2026-10-31.
 - No auth, single-process worker, SQLite: built as a demo, not a multi-tenant service.
@@ -142,11 +180,13 @@ reported number.
 
 ```
 app/          FastAPI app: api/, core/ (pipeline, classifier, drafter, retrieval, escalation,
-              pii, corrections, processing), llm/ (client, fallback, cache), db/, ingestion/
+              pii, corrections, processing), llm/ (client, fallback, cache), db/,
+              ingestion/ (KB loader, robots-aware crawler, Zendesk client and write-back)
 frontend/     Vite + React + TypeScript + Tailwind + TanStack Query (4 pages)
 eval/         datasets, baselines, run_eval / run_draft_eval / run_feedback_eval, results
 workspaces/   per-vendor config, KB articles, demo tickets, seed data
-scripts/      KB indexing, demo seeding, OpenAPI export, dataset preparation
+scripts/      KB crawling and indexing, demo seeding, OpenAPI export, dataset preparation
+docs/         design decisions, Zendesk setup
 tests/        pytest suite with mocked LLM providers and prompt-injection fixtures
 ```
 

@@ -75,7 +75,7 @@ decisions without asking.
   autoDeployTrigger checksPass, LLM_CHAIN without ollama, GROQ_API_KEY prompted). Measured
   container peak 355 MB under a 512 MB limit. Fallback: local docker + `cloudflared tunnel`.
 - Deployed: https://triagekit.onrender.com (verified 2026-11-02: seeded demo + live Groq ticket).
-- Step 6 (items 1-3 done, committed 2026-11-03, not pushed yet):
+- Step 6 (items 1-3 done, pushed and live on Render 2026-11-03; vendor_zendesk verified there):
   - KB crawler: app/ingestion/web.py (robots.txt-aware Fetcher, 1 s delay, 429 Retry-After;
     `zendesk_help_center` via the public HC API; `crawl_site` same-host BFS), html_to_md.py,
     scripts/crawl_kb.py. KBSource types url | markdown_dir | zendesk_help_center. Snapshots in
@@ -94,7 +94,7 @@ decisions without asking.
   - Worker test flake fixed: in-memory SQLite shares one connection; that test uses a file DB.
 - Still open: 90-second video
   (user), LLM-as-judge eval, feedback-gain decision, seed only covers the 48 test tickets,
-  README/design-decisions sections for Step 6, Zendesk env vars on Render (dashboard).
+  Zendesk env vars on Render (dashboard), then a live Zendesk test (update README limitation).
 
 ## Commands (Windows PowerShell, venv in .venv)
 - Tests: `pytest -m "not slow"` (slow = needs model downloads)

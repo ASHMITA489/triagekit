@@ -58,6 +58,42 @@ The feature stays (it is configurable per workspace with `corrections.top_k`), t
 result is reported, and a prompt that separates labeling style from this ticket's severity is
 the next experiment, to be tuned on the train split.
 
+## Zendesk: internal notes only, and no blind retries
+
+TriageKit never answers a customer. The Zendesk write-back is an internal note (`public:
+false`) plus optional `triagekit_*` tags, so an agent always decides what is sent, and views
+or routing rules can key on the tags. Three details matter more than they look:
+
+- **Signed webhooks.** Each request is checked against the webhook's HMAC-SHA256 signature
+  (constant-time compare) before anything is stored; unsigned or stale-secret requests get 401.
+- **Duplicates.** Zendesk retries a webhook that times out, and a cold free instance can take
+  longer than its timeout. Tickets are stored under `zendesk-<id>`, so a retry is a no-op.
+- **Retries only on 429.** Adding a comment is not idempotent: after a 5xx or a timeout the
+  note may already be on the ticket, and a duplicate note is worse than a missing one (the
+  prediction is still in TriageKit). Rate limits are safe to retry, with `Retry-After` honoured.
+
+The write-back hangs off a listener hook on the processing service rather than inside the
+pipeline, so other helpdesks can be added the same way without touching triage code.
+
+## Crawl public help centers, don't redistribute them
+
+The `vendor_zendesk` workspace uses Zendesk's real help center (441 articles) to show
+retrieval at a realistic scale. Its public Help Center API is used instead of scraping HTML:
+stable structure, explicit draft and audience flags (restricted articles are skipped), and no
+navigation chrome. The crawler reads robots.txt before every request, waits between requests
+and identifies itself with a contact URL. The crawled Markdown is not committed (it is
+Zendesk's content); the Docker build crawls it fresh, and the demo shows each retrieved section
+with its source article's URL.
+
+## Embedding batch size 1 on CPU
+
+fastembed pads every batch to its longest text. Help-center chunks vary from a dozen words to
+400, so large batches spent most of their compute on padding. Measured on the 1,155 Zendesk
+chunks with 2 threads: batch 64 ran at 4.2 chunks/s with a 1.25 GB peak, batch 1 at 20.8
+chunks/s with 241 MB. Batch 1 is now the default (`EMBED_BATCH`), and the vector cache is saved
+every 64 texts, so an interrupted reindex resumes instead of starting over. Indexing the full
+Zendesk KB went from about 11 minutes to under a minute.
+
 ## Evaluation discipline
 
 - Prompts and retrieval were tuned on the train split; the test split was run once per
@@ -70,6 +106,8 @@ the next experiment, to be tuned on the train split.
 ## Deliberately simple infrastructure
 
 SQLite, one worker thread, one container serving API and UI, no auth. Free hosts have
-ephemeral disks and cold starts, so the container seeds precomputed predictions on start and
-the demo never depends on live quota. Swapping SQLite for Postgres is a connection-string
+ephemeral disks, cold starts and a tenth of a CPU, so all the heavy work happens in the Docker
+build: crawling, indexing both knowledge bases and seeding precomputed predictions. A fresh
+container finds every chunk unchanged and is healthy in about 50 s (132 s when it seeded at
+startup), and the demo never depends on live quota. Swapping SQLite for Postgres is a connection-string
 change (SQLAlchemy); the worker would move to a proper queue for real multi-tenant load.
