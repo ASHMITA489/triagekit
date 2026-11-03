@@ -37,7 +37,7 @@ class TriageResult:
     citation: CitationCheck | None = None
     escalation_reasons: list[EscalationReason] = field(default_factory=list)
     responses: list[LLMResponse] = field(default_factory=list)
-    classify_prompt_version: str = classifier.PROMPT_VERSION
+    classify_prompt_version: str = "classify.v1"  # the prompt actually sent
     draft_prompt_version: str = drafter.PROMPT_VERSION
 
     @property
@@ -75,6 +75,9 @@ def process_ticket(
     result = TriageResult(subject=subj.text, body=text.text, status="triaged", pii_counts=pii)
 
     cls = classifier.classify(client, ws, result.subject, result.body, examples)
+    result.classify_prompt_version = classifier.effective_version(
+        classifier.PROMPT_VERSION, bool(examples)
+    )
     result.responses += cls.responses
     result.classification, result.classify_error = cls.value, cls.error
     if cls.value is None:

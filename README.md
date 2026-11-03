@@ -36,9 +36,17 @@ and tuning), labels hand-verified. Model: `openai/gpt-oss-120b` on Groq's free t
 | Tokens per ticket (classify + draft) | ~1,730, **$0** on free tiers |
 
 **Feedback loop** (k=3 similar corrections as few-shot examples, drawn from the train split
-only): category ±0, sentiment **+6.2 pts**, priority **−10.4 pts**. Retrieving corrections by
-topic copies their priority, which depends on severity rather than topic. This is reported as
-measured; fixing it is on the roadmap.
+only), change versus zero-shot on the test split:
+
+| Prompt | Category | Priority | Sentiment |
+|---|---:|---:|---:|
+| classify.v1 | ±0 | −10.4 pts | +6.2 pts |
+| **classify.v2** (examples show labeling style; never copy their priority) | −2.1 pts | **−6.2 pts** | +6.2 pts |
+
+Retrieved by topic, corrections carried their priority into tickets of different severity.
+`classify.v2`, tuned on the train split (where it turned priority from −2.1 to +6.2 pts),
+narrowed the test loss from five tickets to three but did not remove it. At 48 tickets, one
+ticket is 2 points, so these deltas are within noise; they are reported as measured.
 
 Full numbers: [`eval/results/results.md`](eval/results/results.md).
 

@@ -1,0 +1,9 @@
+Labeled examples:
+The earlier tickets in this conversation were labeled by this helpdesk's agents. They were
+picked because their topic is similar to the new ticket, not their urgency or tone. Use them
+to see how this team applies the labels (where it draws the line between low and medium, or
+neutral and negative), not as answers. Decide every label from the new ticket's own content:
+- priority: apply the rubric to the new ticket's own impact and urgency. A ticket on the same
+  topic as an example can be far more or far less urgent; never copy an example's priority.
+- sentiment: judge the new ticket's own tone.
+The last ticket is the one to classify.

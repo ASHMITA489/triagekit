@@ -57,9 +57,13 @@ decisions without asking.
 - Client hardening: Groq 400 json_validate_failed -> retry same provider without JSON mode.
 - Feedback gain (test, k=3 train-split examples, groq): category 0.833 -> 0.833, priority
   0.729 -> 0.625 (-0.104), sentiment 0.771 -> 0.833 (+0.062, macro-F1 +0.232). Likely cause:
-  neighbours share topic, not severity, and priority gets copied. Open decision for the user:
-  keep corrections.top_k=3, or tune (on train only) e.g. classify.v2 telling the model examples
-  show labeling style, not this ticket's priority.
+  neighbours share topic, not severity, and priority gets copied.
+- classify.v2 (2026-11-03, user chose to keep it as default and report honestly): v1 prompt +
+  app/core/prompts/classify.v2.examples.txt, appended only when examples exist; zero-shot is
+  byte-identical and recorded as classify.v1 (cache valid). Train LOO (`run_feedback_eval
+  --split train --out-dir <scratch>`): priority few-shot 0.771 (v1) -> 0.854 (v2). Test, run
+  once: category 0.812, priority 0.667 (-0.062 vs zero-shot; v1 was -0.104), sentiment 0.833.
+  corrections.top_k stays 3. Don't re-tune on test.
 - Env quirks on the dev machine: NODE_ENV=production is set globally (npm skips devDeps: use
   `npm install --include=dev`); NODE_TLS_REJECT_UNAUTHORIZED=0 is set (insecure, flagged to user).
 - Step 5 (partial): Dockerfile (node build -> python:3.12-slim, non-root, fastembed model baked
@@ -93,7 +97,7 @@ decisions without asking.
     ~50 s at 0.1 CPU / 512 MB (was 132 s); live zendesk ticket peaked at 309 MB.
   - Worker test flake fixed: in-memory SQLite shares one connection; that test uses a file DB.
 - Still open: 90-second video
-  (user), LLM-as-judge eval, feedback-gain decision, seed only covers the 48 test tickets,
+  (user), LLM-as-judge eval, seed only covers the 48 test tickets,
   Zendesk env vars on Render (dashboard), then a live Zendesk test (update README limitation).
 
 ## Commands (Windows PowerShell, venv in .venv)
@@ -104,7 +108,8 @@ decisions without asking.
 - KB crawl (remote sources, then index): `python -m scripts.crawl_kb --workspace vendor_zendesk [--no-index]`
 - Drafts eval: `python -m eval.run_draft_eval --workspace demo_generic [--retrieval-only] [--split train --out-dir <scratch>]`
   Tune on `--split train` (with `--out-dir` elsewhere); run test once for the reported number.
-- Feedback-gain eval: `python -m eval.run_feedback_eval --workspace demo_generic`
+- Feedback-gain eval: `python -m eval.run_feedback_eval --workspace demo_generic [--prompt-version classify.v1]`
+  (tuning: `--split train --out-dir <scratch>`, leave-one-out on train)
 - Run app: `python -m uvicorn app.main:app --port 8000` (UI at http://localhost:8000 after
   `cd frontend; npm install --include=dev; npm run build`). UI dev: `npm run dev` (:5173, proxies /api).
 - API types: `python -m scripts.export_openapi` then `cd frontend; npm run gen-types`.

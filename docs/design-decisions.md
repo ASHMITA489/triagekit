@@ -54,9 +54,14 @@ digits) are deliberately not masked, to avoid destroying order and ticket ids.
 Agent corrections are retrieved by similarity and used as few-shot examples. Simulated with
 train-split labels only (no leakage), it moved category ±0, sentiment +6.2 points and priority
 **−10.4 points**: neighbours share a topic, not a severity, and the model copied their priority.
-The feature stays (it is configurable per workspace with `corrections.top_k`), the negative
-result is reported, and a prompt that separates labeling style from this ticket's severity is
-the next experiment, to be tuned on the train split.
+`classify.v2` adds a note, sent only when examples are present, that they show how this team
+applies the labels and that priority must come from the new ticket's own impact. Tuned on the
+train split with leave-one-out examples, it moved priority from −2.1 to +6.2 points; on the
+test split, run once, it narrowed the loss from −10.4 to −6.2 points (category −2.1, sentiment
++6.2 unchanged). That is a partial fix, and at 48 tickets it is within noise. v2 is the default
+because it is never worse than v1 on priority. Without examples the prompt is byte-identical
+to v1 and recorded as v1, so zero-shot behaviour and results are untouched. The feature stays
+(configurable per workspace with `corrections.top_k`), and the remaining loss is reported.
 
 ## Zendesk: internal notes only, and no blind retries
 

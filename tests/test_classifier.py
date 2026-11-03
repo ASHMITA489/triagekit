@@ -58,6 +58,17 @@ def test_few_shot_examples_become_turns():
     assert json.loads(msgs[2]["content"])["category"] == "Billing"
 
 
+def test_examples_note_only_with_examples():
+    ex = Example("s", "b", Classification.model_validate(json.loads(GOOD)))
+    zero_shot = build_messages(WS, "subj", "body")[0]["content"]
+    assert zero_shot == system_prompt(WS)  # identical to classify.v1: cache stays valid
+    assert "never copy an example's priority" in build_messages(WS, "s", "b", [ex])[0]["content"]
+    assert build_messages(WS, "s", "b", [ex], "classify.v1")[0]["content"] == zero_shot
+    client, _ = _client(GOOD)
+    r = classify(client, WS, "", "x", [ex])
+    assert r.responses[0].prompt_version == PROMPT_VERSION == "classify.v2"
+
+
 @pytest.mark.parametrize(
     "text",
     [GOOD, f"```json\n{GOOD}\n```", f"Here you go: {GOOD} Hope that helps."],
@@ -79,7 +90,7 @@ def test_classify_happy_path():
     assert r.value.category == "Billing"
     assert r.error is None and len(r.responses) == 1
     assert (r.tokens_in, r.tokens_out) == (100, 20)
-    assert r.responses[0].prompt_version == PROMPT_VERSION
+    assert r.responses[0].prompt_version == "classify.v1"  # no examples: plain v1
     assert fakes["a"].calls[0]["messages"][-1]["content"].startswith("<ticket>\nSubject: ")
 
 

@@ -5,8 +5,12 @@ gets its k most similar train tickets as few-shot examples (same similarity sear
 live app). Zero-shot (k=0) uses exactly the inputs of `run_eval --predictor llm`, so it is
 served from the cache when that eval has run.
 
-Example:
+For prompt tuning, `--split train` scores the TRAIN tickets instead, each with its k most
+similar OTHER train tickets (leave-one-out), so the test split stays untouched.
+
+Examples:
     python -m eval.run_feedback_eval --workspace demo_generic
+    python -m eval.run_feedback_eval --workspace demo_generic --split train --out-dir <scratch>
 """
 
 from __future__ import annotations
@@ -18,7 +22,9 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.core.classifier import Example, classify
+import numpy as np
+
+from app.core.classifier import PROMPT_VERSION, Example, classify
 from app.core.corrections import top_k_similar
 from app.core.pii import mask_pii
 from app.core.schemas import Classification
@@ -45,13 +51,16 @@ def run(
     dataset: Path | None = None,
     k: int | None = None,
     out_dir: Path | None = None,
+    split: str = "test",
+    prompt_version: str = PROMPT_VERSION,
 ) -> dict:
     ws = load_workspace(workspace)
     dataset = dataset or SYNTHETIC_DIR / f"{ws.name}.csv"
     out_dir = out_dir or EVAL_DIR / "results"
     k = ws.corrections.top_k if k is None else k
     df = load_labeled(dataset)
-    train, test = df[df["split"] == "train"], df[df["split"] == "test"]
+    train = df[df["split"] == "train"]
+    test = train if split == "train" else df[df["split"] == "test"]
 
     train_texts = [prepare(t) for t in train["text"]]
     test_texts = [prepare(t) for t in test["text"]]
@@ -65,6 +74,8 @@ def run(
     embedder = Embedder()
     train_m = normalize_rows(embedder.embed(train_texts))
     test_m = normalize_rows(embedder.embed(test_texts))
+    if split == "train":  # leave-one-out: a ticket never sees itself as an example
+        np.fill_diagonal(scores := test_m @ train_m.T, -np.inf)
 
     client = build_client(ws)
     runs: dict[int, dict] = {}
@@ -72,8 +83,11 @@ def run(
         preds: dict[str, list[str]] = {t: [] for t in TARGETS}
         usage = Counter()
         for i, text in enumerate(test_texts):
-            chosen = [examples[j] for j in top_k_similar(test_m[i], train_m, shots)]
-            res = classify(client, ws, "", text, chosen)
+            if split == "train":
+                order = [int(j) for j in np.argsort(-scores[i], kind="stable")[:shots]]
+            else:
+                order = top_k_similar(test_m[i], train_m, shots)
+            res = classify(client, ws, "", text, [examples[j] for j in order], prompt_version)
             usage["calls"] += len(res.responses)
             usage["cached_calls"] += sum(r.cached for r in res.responses)
             usage["tokens"] += res.tokens_in + res.tokens_out
@@ -103,11 +117,13 @@ def run(
         for t in TARGETS
     }
     record = {
-        "run_id": f"{dataset.stem}_llm_fewshot_{now:%Y%m%dT%H%M%SZ}",
+        "run_id": f"{dataset.stem}_llm_fewshot_{split}_{now:%Y%m%dT%H%M%SZ}",
         "timestamp": now.isoformat(timespec="seconds"),
         "dataset": dataset.stem,
         "workspace": ws.name,
         "predictor": f"llm_fewshot{k}",
+        "prompt_version": prompt_version,
+        "split": split,
         "n_train": len(train),
         "n_test": len(test),
         "examples_from": "train split gold labels (simulated agent corrections)",
@@ -130,14 +146,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dataset", type=Path)
     ap.add_argument("--k", type=int, help="few-shot examples (default: corrections.top_k)")
     ap.add_argument("--out-dir", type=Path)
+    ap.add_argument("--split", choices=("test", "train"), default="test",
+                    help="train = leave-one-out on the train split, for tuning")
+    ap.add_argument("--prompt-version", default=PROMPT_VERSION,
+                    choices=("classify.v1", "classify.v2"))
     args = ap.parse_args(argv)
+    if args.split == "train" and args.out_dir is None:
+        ap.error("--split train needs --out-dir (keep tuning runs out of eval/results)")
     try:
-        rec = run(args.workspace, args.dataset, args.k, args.out_dir)
+        rec = run(args.workspace, args.dataset, args.k, args.out_dir, args.split,
+                  args.prompt_version)
     except (ValueError, FileNotFoundError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     fg = rec["feedback_gain"]
-    print(f"{rec['dataset']} · feedback gain (k={fg['k']}, test={rec['n_test']})")
+    print(f"{rec['dataset']} · {rec['prompt_version']} · feedback gain (k={fg['k']}, "
+          f"{rec['split']}={rec['n_test']})")
     for t, g in fg["by_target"].items():
         print(
             f"  {t:<10} zero-shot={g['zero_shot_accuracy']:.3f}  "
