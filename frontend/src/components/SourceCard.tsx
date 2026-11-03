@@ -19,8 +19,20 @@ export function SourceCard({ source }: { source: Source }) {
         )}
       </div>
       <p className="whitespace-pre-line text-slate-600">{source.text}</p>
-      <div className="mt-1 font-mono text-xs text-slate-400">
-        {source.chunk_id} · {source.source}
+      <div className="mt-1 break-all font-mono text-xs text-slate-400">
+        {source.chunk_id} ·{" "}
+        {/^https?:\/\//.test(source.source) ? (
+          <a
+            href={source.source}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sky-700 underline hover:text-sky-900"
+          >
+            {source.source}
+          </a>
+        ) : (
+          source.source
+        )}
       </div>
     </div>
   );
