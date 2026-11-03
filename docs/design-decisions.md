@@ -24,8 +24,30 @@ The drafter sees only retrieved chunks, must cite them, and returns `no_grounded
 they don't cover the question. On unanswerable tickets it declined 90% of the time. The
 `draft.v2` prompt added "missing information is not a no" after the model invented a policy
 ("trials can't be extended") on the train split. The citation check only proves cited ids were
-retrieved; it cannot catch a false sentence attached to a real source. An LLM-as-judge eval
-with a different model is the planned fix.
+retrieved; it cannot catch a false sentence attached to a real source.
+
+## Checking faithfulness with an LLM judge, and checking the judge
+
+`eval/run_judge_eval.py` asks a judge from a different model family than the drafter
+(`qwen/qwen3.8-27b` on Groq; the drafter is gpt-oss) to list every factual claim in a draft and
+label it supported, unsupported or contradicted, using only the sources the draft cites. A
+same-family judge would tend to share the drafter's blind spots. On the 30 grounded test
+drafts, 95% of claims were supported and 80% of drafts had no flag.
+
+A judge's numbers mean little until the judge is tested, so it was checked two ways:
+
+- **Planted errors.** A false sentence (wrong number, reversed policy, invented feature) was
+  inserted into 12 drafts per split. The prompt was developed on the train set (where it also
+  found two real errors by the local 4B drafter that nobody had noticed); the test plants were
+  written before the judge saw any test output. It caught 12 of 12 on both.
+- **Human spot-check** of every claim it flagged on the real test drafts: 4 of 7 confirmed.
+  The three false alarms show its bias: it treats a fact as unsupported when it is true in
+  the knowledge base but in a section the draft didn't cite, and when the draft applies a cited
+  policy to a date from the ticket.
+
+So the judge is a good net (no planted error got through) with mediocre precision. It was not
+re-tuned on the test labels. The next version should see the ticket's own facts and separate
+"true but cited from the wrong section" from "not in the knowledge base", tuned on train.
 
 ## Hybrid retrieval with reciprocal rank fusion
 

@@ -35,6 +35,22 @@ and tuning), labels hand-verified. Model: `openai/gpt-oss-120b` on Groq's free t
 | Risk escalation precision / recall (refunds, legal, security, anger…) | 1.000 / 1.000 |
 | Tokens per ticket (classify + draft) | ~1,730, **$0** on free tiers |
 
+**Draft faithfulness** (LLM-as-judge: `qwen/qwen3.8-27b`, a different model family from the
+drafter, labels every factual claim in the 30 grounded test drafts against the cited sources)
+
+| Metric | Result |
+|---|---:|
+| Claims supported by their cited sources | 0.951 (135 of 142) |
+| Drafts with no flagged claim | 0.800 |
+| Planted false sentences caught (wrong numbers, reversed policies, invented features) | **12 / 12** |
+| Judge flags confirmed by a human spot-check | 4 / 7 |
+
+The judge never missed a planted error (24 of 24 across train and test), but it is stricter
+than a human reader: its three false alarms were claims that are true in the knowledge base
+but not in the section the draft cited, or that apply a cited policy to a date from the ticket.
+Human-confirmed, 4 of 30 test drafts contain an unsupported claim (for example "10 backup
+codes", a number no source gives).
+
 **Feedback loop** (k=3 similar corrections as few-shot examples, drawn from the train split
 only), change versus zero-shot on the test split:
 
@@ -175,7 +191,9 @@ reported number.
 - The public Bitext set scores ~1.0 for every model because its templated text repeats across
   splits; it is used only as a pipeline sanity check.
 - The citation check proves a draft cites retrieved sources, not that every sentence is
-  supported by them. An LLM-as-judge eval (different model from the drafter) is planned.
+  supported by them; the LLM-as-judge eval covers that offline, but drafts are not judged
+  live (it would add a third LLM call per ticket). The judge itself was checked on 24 planted
+  errors and 7 human-reviewed flags, a small sample.
 - `vendor_zendesk` has no labeled tickets, so it demonstrates retrieval over a real help
   center at scale but adds no accuracy numbers.
 - The Zendesk adapter is tested against a mocked Zendesk API (signature, retries, note format,

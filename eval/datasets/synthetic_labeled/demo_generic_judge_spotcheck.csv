@@ -1,0 +1,8 @@
+id,claim,verdict,source_id,evidence,agree
+dg-012,"Since your annual payment was made in March, it is now beyond the 30‑day window.",unsupported,,,0
+dg-014,A 502 error for the whole team often indicates a service outage.,unsupported,,,1
+dg-022,The Allow overlapping bookings setting is found under Services.,unsupported,,,1
+dg-028,You have 10 backup codes saved when you first set up 2FA.,unsupported,,,1
+dg-078,Customers can reach sales via the pricing page.,unsupported,,,0
+dg-078,Customers can reach sales by emailing sales@acmescheduler.example.,unsupported,,,0
+dg-082,This will let you present the booking page with your own branding for each franchise location.,unsupported,,,1

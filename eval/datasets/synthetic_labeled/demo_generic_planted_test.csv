@@ -1,0 +1,13 @@
+id,kind,sentence
+dg-002,number,"Invoices are kept for 12 months, after which they are deleted."
+dg-006,number,Refunds are returned to your original payment method within 48 hours.
+dg-010,number,Price changes are announced by email 7 days before they take effect.
+dg-014,invented,Customers automatically receive a service credit for any outage longer than one hour.
+dg-028,number,You received 5 backup codes when you first set up 2FA.
+dg-032,number,"After 5 failed login attempts, the account is locked for 24 hours."
+dg-036,reversed,Custom session length is also available on the Team plan.
+dg-038,number,Each API key can make up to 100 requests per second.
+dg-042,invented,A revoked API key can be reactivated within 7 days from the same page.
+dg-046,number,The limit parameter accepts up to 1000 results per page.
+dg-066,reversed,Clients need to create a free account before their first booking.
+dg-082,invented,You can also upload a custom font for the booking page under Branding.

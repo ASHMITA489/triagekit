@@ -46,7 +46,7 @@ decisions without asking.
   grounded 0.906 on answerable (source hit 1.0), abstained 0.900 on unanswerable, citations
   1.0, risk escalation P/R 1.0/1.0 (all-rules P 0.333: no_grounding escalations by design).
 - Known gap: citation check can't catch a false sentence that cites a real source (qwen 4B
-  invented "trial cannot be extended" on train). LLM-as-judge eval not built yet.
+  invented "trial cannot be extended" on train). Covered offline by the judge eval below.
 - Step 4 done: DB tables tickets/predictions/feedback (app/db/models.py; no workspaces table,
   YAML is the source of truth), app/core/processing.py (TriageService: ingest masks PII before
   storing + dedupe + embeds; Worker thread; resumes new/processing on start), app/core/
@@ -96,8 +96,16 @@ decisions without asking.
   - Docker build crawls vendor_zendesk, indexes both KBs and seeds the demo DB: healthy in
     ~50 s at 0.1 CPU / 512 MB (was 132 s); live zendesk ticket peaked at 309 MB.
   - Worker test flake fixed: in-memory SQLite shares one connection; that test uses a file DB.
+- LLM-as-judge (2026-11-03): eval/run_judge_eval.py + eval/prompts/judge.v1.txt, judge
+  qwen/qwen3.8-27b on Groq (different family from the gpt-oss drafter; own quota), claims vs
+  cited sources only. Dev on train = cached qwen 4B drafts (scratch). Test (30 gpt-oss drafts,
+  run once): claims supported 0.951, faithful drafts 0.800, planted errors 12/12
+  (demo_generic_planted_test.csv; train set 12/12), human spot-check agreement 4/7
+  (demo_generic_judge_spotcheck.csv, labeled by the user). False alarms = true in KB but
+  uncited section, or policy applied to a ticket date. Not re-tuned on test; a v2 (ticket facts
+  allowed, "wrong section" separate) would be tuned on train.
 - Still open: 90-second video
-  (user), LLM-as-judge eval, seed only covers the 48 test tickets,
+  (user), seed only covers the 48 test tickets,
   Zendesk env vars on Render (dashboard), then a live Zendesk test (update README limitation).
 
 ## Commands (Windows PowerShell, venv in .venv)
@@ -110,6 +118,8 @@ decisions without asking.
   Tune on `--split train` (with `--out-dir` elsewhere); run test once for the reported number.
 - Feedback-gain eval: `python -m eval.run_feedback_eval --workspace demo_generic [--prompt-version classify.v1]`
   (tuning: `--split train --out-dir <scratch>`, leave-one-out on train)
+- Judge eval (qwen/qwen3.8-27b on Groq, own quota; `$env:LLM_MAX_RETRIES='5'`):
+  `python -m eval.run_judge_eval --workspace demo_generic [--run <pipeline run json>] [--planted <csv>] [--spot-check <csv>] [--out-dir <scratch>]`
 - Run app: `python -m uvicorn app.main:app --port 8000` (UI at http://localhost:8000 after
   `cd frontend; npm install --include=dev; npm run build`). UI dev: `npm run dev` (:5173, proxies /api).
 - API types: `python -m scripts.export_openapi` then `cd frontend; npm run gen-types`.

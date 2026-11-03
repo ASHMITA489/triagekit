@@ -1885,5 +1885,46 @@
         "tokens_per_ticket": 1004.6
       }
     }
+  },
+  "demo_generic:judge": {
+    "run_id": "demo_generic_judge_test_20261103T143453Z",
+    "timestamp": "2026-11-03T14:34:53+00:00",
+    "dataset": "demo_generic",
+    "workspace": "demo_generic",
+    "predictor": "judge",
+    "split": "test",
+    "judged_run": "demo_generic_pipeline_20261031T182308Z.json",
+    "judge_model": "qwen/qwen3.8-27b",
+    "prompt_version": "judge.v1",
+    "judge": {
+      "drafts": 30,
+      "judge_errors": 0,
+      "faithful_rate": 0.8,
+      "claims": 142,
+      "supported_rate": 0.951,
+      "unsupported": 7,
+      "contradicted": 0
+    },
+    "planted": {
+      "n": 12,
+      "detected": 12,
+      "detection_rate": 1.0,
+      "missed_entirely": 0,
+      "by_kind": {
+        "invented": "3/3",
+        "number": "7/7",
+        "reversed": "2/2"
+      }
+    },
+    "spot_check": {
+      "file": "demo_generic_judge_spotcheck.csv",
+      "n": 7,
+      "agreement": 0.571
+    },
+    "usage": {
+      "calls": 42,
+      "cached_calls": 42,
+      "tokens": 39948
+    }
   }
 }
